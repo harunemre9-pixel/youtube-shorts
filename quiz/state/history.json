@@ -1,0 +1,18 @@
+{
+ "keys": [
+  "c:Mexico",
+  "c:France",
+  "c:Denmark",
+  "c:Afghanistan",
+  "c:Jamaica",
+  "c:United Arab Emirates"
+ ],
+ "runs": [
+  {
+   "format": "short",
+   "theme": "capitals",
+   "seed": 666540,
+   "time": "2026-12-07 18:02"
+  }
+ ]
+}
