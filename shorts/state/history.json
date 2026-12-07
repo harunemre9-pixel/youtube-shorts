@@ -23,5 +23,10 @@
   "mode": "race",
   "theme": "superlig",
   "seed": 34276
+ },
+ {
+  "mode": "rings",
+  "theme": "memeler",
+  "seed": 641133
  }
 ]
