@@ -72,9 +72,9 @@ def upload(meta_path):
             "title": clean_title(meta["title"]),
             "description": meta["description"][:4900],
             "tags": clean_tags(meta.get("tags", [])),
-            "categoryId": "24",            # Eğlence
-            "defaultLanguage": "tr",
-            "defaultAudioLanguage": "tr",
+            "categoryId": meta.get("category", "24"),   # 24 Eğlence, 27 Eğitim
+            "defaultLanguage": meta.get("lang", "tr"),
+            "defaultAudioLanguage": meta.get("lang", "tr"),
         },
         "status": {
             "privacyStatus": privacy,
@@ -98,9 +98,18 @@ def upload(meta_path):
                 sys.exit("Günlük YouTube API kotası doldu (günde en fazla ~6 yükleme). Yarın tekrar denenecek.")
             raise
     vid = resp["id"]
-    print(f"Yüklendi: https://youtube.com/shorts/{vid}  (gizlilik: {resp['status']['privacyStatus']})")
+    kind = "watch?v=" if meta.get("format") == "long" else "shorts/"
+    print(f"Yüklendi: https://youtube.com/{kind}{vid}  (gizlilik: {resp['status']['privacyStatus']})")
 
-    log_path = os.path.join(HERE, "state", "uploaded.json")
+    if meta.get("thumbnail"):
+        thumb = os.path.join(os.path.dirname(meta_path), meta["thumbnail"])
+        try:
+            yt.thumbnails().set(videoId=vid, media_body=MediaFileUpload(thumb, mimetype="image/jpeg")).execute()
+            print("Küçük resim yüklendi.")
+        except HttpError as e:
+            print(f"Uyarı: küçük resim yüklenemedi (kanal telefonla doğrulanmamış olabilir): {e.resp.status}")
+
+    log_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(meta_path))), "state", "uploaded.json")
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
     log = []
     if os.path.exists(log_path):
@@ -116,9 +125,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("meta", nargs="?", help="videonun .json dosyası")
     ap.add_argument("--latest", action="store_true")
+    ap.add_argument("--dir", default=HERE, help="output/ ve state/ klasörlerini içeren klasör (ör. quiz)")
     args = ap.parse_args()
     if args.latest:
-        files = sorted(glob.glob(os.path.join(HERE, "output", "*.json")), key=os.path.getmtime)
+        files = sorted(glob.glob(os.path.join(args.dir, "output", "*.json")), key=os.path.getmtime)
         if not files:
             sys.exit("output/ klasöründe video yok.")
         args.meta = files[-1]
