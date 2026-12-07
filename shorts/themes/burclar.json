@@ -1,0 +1,23 @@
+{
+  "label": "BURÇLAR",
+  "noun": "burç",
+  "question": "Hangi burç kazanacak?",
+  "cta": "Senin burcun kaçıncı oldu?",
+  "tags": ["burçlar", "astroloji", "akrep", "koç", "aslan", "burç"],
+  "hashtags": "#burçlar #astroloji",
+  "rivals": [["Akrep", "Koç"], ["Aslan", "Kova"], ["Boğa", "Yay"], ["İkizler", "Başak"], ["Oğlak", "Yengeç"]],
+  "items": [
+    {"name": "Koç",     "short": "KOÇ",  "pattern": "ring", "c1": "#E53935", "c2": "#FFB300"},
+    {"name": "Boğa",    "short": "BOĞA", "pattern": "ring", "c1": "#2E7D32", "c2": "#A1887F"},
+    {"name": "İkizler", "short": "İKİZ", "pattern": "half", "c1": "#FDD835", "c2": "#4FC3F7"},
+    {"name": "Yengeç",  "short": "YNGÇ", "pattern": "ring", "c1": "#1565C0", "c2": "#E0E0E0"},
+    {"name": "Aslan",   "short": "ASLN", "pattern": "ring", "c1": "#FF8F00", "c2": "#FFE082"},
+    {"name": "Başak",   "short": "BAŞK", "pattern": "ring", "c1": "#6D4C41", "c2": "#AED581"},
+    {"name": "Terazi",  "short": "TRZ",  "pattern": "ring", "c1": "#F48FB1", "c2": "#FFFFFF"},
+    {"name": "Akrep",   "short": "AKRP", "pattern": "ring", "c1": "#4A148C", "c2": "#E53935"},
+    {"name": "Yay",     "short": "YAY",  "pattern": "ring", "c1": "#7B1FA2", "c2": "#FFB300"},
+    {"name": "Oğlak",   "short": "OĞLK", "pattern": "ring", "c1": "#37474F", "c2": "#8D6E63"},
+    {"name": "Kova",    "short": "KOVA", "pattern": "half", "c1": "#00ACC1", "c2": "#B3E5FC"},
+    {"name": "Balık",   "short": "BLK",  "pattern": "ring", "c1": "#00897B", "c2": "#80DEEA"}
+  ]
+}

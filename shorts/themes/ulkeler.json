@@ -1,0 +1,30 @@
+{
+  "label": "ÜLKELER",
+  "noun": "ülke",
+  "question": "Hangi ülke kazanacak?",
+  "cta": "Senin ülken kaçıncı oldu?",
+  "tags": ["ülkeler", "bayraklar", "türkiye", "country balls", "simülasyon"],
+  "hashtags": "#ülkeler #bayrak #türkiye",
+  "rivals": [["Türkiye", "Azerbaycan"], ["Brezilya", "Arjantin"], ["Almanya", "Fransa"],
+             ["İspanya", "Portekiz"], ["Türkiye", "İtalya"], ["Japonya", "Güney Kore"]],
+  "items": [
+    {"name": "Türkiye",    "short": "TR",  "pattern": "ring",    "c1": "#E30A17", "c2": "#FFFFFF"},
+    {"name": "Almanya",    "short": "GER", "pattern": "bands_h", "colors": ["#111111", "#DD0000", "#FFCE00"]},
+    {"name": "Fransa",     "short": "FRA", "pattern": "bands_v", "colors": ["#0055A4", "#FFFFFF", "#EF4135"]},
+    {"name": "İtalya",     "short": "ITA", "pattern": "bands_v", "colors": ["#009246", "#FFFFFF", "#CE2B37"]},
+    {"name": "Brezilya",   "short": "BRA", "pattern": "ring",    "c1": "#009C3B", "c2": "#FFDF00"},
+    {"name": "Arjantin",   "short": "ARG", "pattern": "bands_h", "colors": ["#74ACDF", "#FFFFFF", "#74ACDF"]},
+    {"name": "İspanya",    "short": "ESP", "pattern": "bands_h", "colors": ["#AA151B", "#F1BF00", "#AA151B"]},
+    {"name": "Japonya",    "short": "JPN", "pattern": "disc",    "c1": "#FFFFFF", "c2": "#BC002D"},
+    {"name": "ABD",        "short": "USA", "pattern": "ring",    "c1": "#3C3B6E", "c2": "#B22234"},
+    {"name": "İngiltere",  "short": "ENG", "pattern": "ring",    "c1": "#FFFFFF", "c2": "#CE1124"},
+    {"name": "Hollanda",   "short": "NED", "pattern": "bands_h", "colors": ["#AE1C28", "#FFFFFF", "#21468B"]},
+    {"name": "Portekiz",   "short": "POR", "pattern": "half",    "c1": "#006600", "c2": "#FF0000"},
+    {"name": "Güney Kore", "short": "KOR", "pattern": "disc",    "c1": "#FFFFFF", "c2": "#CD2E3A"},
+    {"name": "Meksika",    "short": "MEX", "pattern": "bands_v", "colors": ["#006847", "#FFFFFF", "#CE1126"]},
+    {"name": "Azerbaycan", "short": "AZE", "pattern": "bands_h", "colors": ["#0092BC", "#E4002B", "#00AF66"]},
+    {"name": "Mısır",      "short": "EGY", "pattern": "bands_h", "colors": ["#CE1126", "#FFFFFF", "#111111"]},
+    {"name": "Hindistan",  "short": "IND", "pattern": "bands_h", "colors": ["#FF9933", "#FFFFFF", "#138808"]},
+    {"name": "Kanada",     "short": "CAN", "pattern": "bands_v", "colors": ["#D52B1E", "#FFFFFF", "#D52B1E"]}
+  ]
+}

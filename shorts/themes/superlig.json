@@ -1,0 +1,30 @@
+{
+  "label": "SÜPER LİG",
+  "noun": "takım",
+  "question": "Hangi takım kazanacak?",
+  "cta": "Senin takımın kaçıncı oldu?",
+  "tags": ["süper lig", "futbol", "galatasaray", "fenerbahçe", "beşiktaş", "trabzonspor"],
+  "hashtags": "#süperlig #futbol",
+  "rivals": [["Galatasaray", "Fenerbahçe"], ["Fenerbahçe", "Beşiktaş"], ["Beşiktaş", "Galatasaray"],
+             ["Trabzonspor", "Fenerbahçe"], ["Galatasaray", "Trabzonspor"]],
+  "items": [
+    {"name": "Galatasaray",    "short": "GS",   "pattern": "half",    "c1": "#FDB912", "c2": "#A90432"},
+    {"name": "Fenerbahçe",     "short": "FB",   "pattern": "stripes", "c1": "#FFED00", "c2": "#1B2A6B"},
+    {"name": "Beşiktaş",       "short": "BJK",  "pattern": "half",    "c1": "#111111", "c2": "#F2F2F2"},
+    {"name": "Trabzonspor",    "short": "TS",   "pattern": "ring",    "c1": "#8B1538", "c2": "#5BC2E7"},
+    {"name": "Başakşehir",     "short": "İBFK", "pattern": "half",    "c1": "#F26F21", "c2": "#0E2A47"},
+    {"name": "Samsunspor",     "short": "SAM",  "pattern": "ring",    "c1": "#E30A17", "c2": "#FFFFFF"},
+    {"name": "Göztepe",        "short": "GÖZ",  "pattern": "ring",    "c1": "#FFD200", "c2": "#E30A17"},
+    {"name": "Eyüpspor",       "short": "EYP",  "pattern": "ring",    "c1": "#5B2C83", "c2": "#FFD200"},
+    {"name": "Kasımpaşa",      "short": "KSM",  "pattern": "ring",    "c1": "#0B2C6B", "c2": "#FFFFFF"},
+    {"name": "Kayserispor",    "short": "KAY",  "pattern": "ring",    "c1": "#D2122E", "c2": "#FFD200"},
+    {"name": "Konyaspor",      "short": "KON",  "pattern": "ring",    "c1": "#00843D", "c2": "#FFFFFF"},
+    {"name": "Alanyaspor",     "short": "ALN",  "pattern": "ring",    "c1": "#F47920", "c2": "#00843D"},
+    {"name": "Antalyaspor",    "short": "ANT",  "pattern": "ring",    "c1": "#FFFFFF", "c2": "#E30A17"},
+    {"name": "Gaziantep FK",   "short": "GFK",  "pattern": "ring",    "c1": "#C8102E", "c2": "#111111"},
+    {"name": "Rizespor",       "short": "RİZ",  "pattern": "ring",    "c1": "#009A44", "c2": "#0055A4"},
+    {"name": "Gençlerbirliği", "short": "GB",   "pattern": "half",    "c1": "#C8102E", "c2": "#111111"},
+    {"name": "Kocaelispor",    "short": "KOC",  "pattern": "half",    "c1": "#00843D", "c2": "#111111"},
+    {"name": "Karagümrük",     "short": "FKG",  "pattern": "stripes", "c1": "#C8102E", "c2": "#111111"}
+  ]
+}

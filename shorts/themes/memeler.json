@@ -1,0 +1,28 @@
+{
+  "label": "MEMELER",
+  "noun": "meme",
+  "question": "Hangi meme kazanacak?",
+  "cta": "Senin favori meme'in kaçıncı oldu?",
+  "tags": ["meme", "brainrot", "tung tung sahur", "sigma", "skibidi", "komik"],
+  "hashtags": "#meme #brainrot",
+  "rivals": [["Sigma", "NPC"], ["Noob", "Pro"], ["Tung Tung Sahur", "Tralalero"], ["Rizz", "Ohio"],
+             ["Skibidi", "67"], ["Aura", "NPC"], ["Chill Guy", "Doge"]],
+  "items": [
+    {"name": "Skibidi",              "short": "SKB",   "pattern": "ring", "c1": "#F2F2F2", "c2": "#2B2B2B"},
+    {"name": "Sigma",                "short": "SGM",   "pattern": "ring", "c1": "#1C1C1C", "c2": "#C0C0C0"},
+    {"name": "Rizz",                 "short": "RIZZ",  "pattern": "ring", "c1": "#FF4FA3", "c2": "#FFFFFF"},
+    {"name": "Ohio",                 "short": "OHIO",  "pattern": "ring", "c1": "#BB0000", "c2": "#FFFFFF"},
+    {"name": "Aura",                 "short": "AURA",  "pattern": "ring", "c1": "#8A5CFF", "c2": "#E9D8FF"},
+    {"name": "Mewing",               "short": "MEW",   "pattern": "ring", "c1": "#2E9AFE", "c2": "#FFFFFF"},
+    {"name": "NPC",                  "short": "NPC",   "pattern": "ring", "c1": "#8C8C8C", "c2": "#4A4A4A"},
+    {"name": "Tung Tung Sahur",      "short": "TUNG",  "pattern": "ring", "c1": "#8B5A2B", "c2": "#F5DEB3"},
+    {"name": "Tralalero",            "short": "TRA",   "pattern": "half", "c1": "#2E86FF", "c2": "#FFFFFF"},
+    {"name": "Bombardiro",           "short": "BMB",   "pattern": "ring", "c1": "#556B2F", "c2": "#C0C0C0"},
+    {"name": "Ballerina Cappuccina", "short": "BAL",   "pattern": "half", "c1": "#F5A3C7", "c2": "#6F4E37"},
+    {"name": "Chill Guy",            "short": "CHILL", "pattern": "ring", "c1": "#A0522D", "c2": "#F5F5DC"},
+    {"name": "Doge",                 "short": "DOGE",  "pattern": "ring", "c1": "#E1B303", "c2": "#FFFFFF"},
+    {"name": "67",                   "short": "67",    "pattern": "ring", "c1": "#00C853", "c2": "#111111"},
+    {"name": "Noob",                 "short": "NOOB",  "pattern": "half", "c1": "#FFD800", "c2": "#2F6FDE"},
+    {"name": "Pro",                  "short": "PRO",   "pattern": "ring", "c1": "#111111", "c2": "#FFD700"}
+  ]
+}

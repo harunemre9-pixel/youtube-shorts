@@ -1,0 +1,25 @@
+{
+  "label": "YILDIZLAR",
+  "noun": "yıldız",
+  "question": "Hangi yıldız kazanacak?",
+  "cta": "Senin favorin kaçıncı oldu?",
+  "tags": ["messi", "ronaldo", "arda güler", "mrbeast", "ishowspeed", "futbol"],
+  "hashtags": "#messi #ronaldo #futbol",
+  "rivals": [["Messi", "Ronaldo"], ["Arda Güler", "Kenan Yıldız"], ["MrBeast", "IShowSpeed"],
+             ["Mbappé", "Haaland"], ["Yamal", "Neymar"], ["Ronaldo", "IShowSpeed"]],
+  "items": [
+    {"name": "Messi",        "short": "LM10",  "pattern": "bands_v", "colors": ["#75AADB", "#FFFFFF", "#75AADB"]},
+    {"name": "Ronaldo",      "short": "CR7",   "pattern": "half",    "c1": "#006600", "c2": "#C8102E"},
+    {"name": "Mbappé",       "short": "KM10",  "pattern": "ring",    "c1": "#002395", "c2": "#FFFFFF"},
+    {"name": "Haaland",      "short": "EH9",   "pattern": "ring",    "c1": "#6CABDD", "c2": "#FFFFFF"},
+    {"name": "Neymar",       "short": "NJR",   "pattern": "ring",    "c1": "#009C3B", "c2": "#FFDF00"},
+    {"name": "Yamal",        "short": "LY19",  "pattern": "half",    "c1": "#A50044", "c2": "#004D98"},
+    {"name": "Arda Güler",   "short": "ARDA",  "pattern": "ring",    "c1": "#E30A17", "c2": "#FFFFFF"},
+    {"name": "Kenan Yıldız", "short": "KENAN", "pattern": "ring",    "c1": "#FFFFFF", "c2": "#E30A17"},
+    {"name": "Vinícius",     "short": "VINI",  "pattern": "ring",    "c1": "#FFFFFF", "c2": "#FEBE10"},
+    {"name": "Bellingham",   "short": "JB5",   "pattern": "ring",    "c1": "#0A1A3A", "c2": "#FFFFFF"},
+    {"name": "Salah",        "short": "MS11",  "pattern": "ring",    "c1": "#C8102E", "c2": "#00B2A9"},
+    {"name": "MrBeast",      "short": "BEAST", "pattern": "half",    "c1": "#29A8E0", "c2": "#FF4FA3"},
+    {"name": "IShowSpeed",   "short": "SPEED", "pattern": "ring",    "c1": "#E10600", "c2": "#111111"}
+  ]
+}

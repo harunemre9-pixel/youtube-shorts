@@ -1,0 +1,26 @@
+{
+  "label": "OYUNLAR",
+  "noun": "oyun",
+  "question": "Hangi oyun kazanacak?",
+  "cta": "Senin favori oyunun kaçıncı oldu?",
+  "tags": ["roblox", "minecraft", "fortnite", "brawl stars", "oyun", "gaming"],
+  "hashtags": "#roblox #minecraft #oyun",
+  "rivals": [["Roblox", "Minecraft"], ["Fortnite", "Roblox"], ["Brawl Stars", "Clash Royale"],
+             ["Valorant", "PUBG"], ["GTA", "Minecraft"], ["EA FC", "Roblox"]],
+  "items": [
+    {"name": "Roblox",         "short": "RBX",  "pattern": "half", "c1": "#E2231A", "c2": "#1A1A1A"},
+    {"name": "Minecraft",      "short": "MC",   "pattern": "half", "c1": "#5D9C3A", "c2": "#8B5A2B"},
+    {"name": "Fortnite",       "short": "FN",   "pattern": "ring", "c1": "#7B2FF7", "c2": "#00C3FF"},
+    {"name": "GTA",            "short": "GTA",  "pattern": "ring", "c1": "#111111", "c2": "#6CC24A"},
+    {"name": "Among Us",       "short": "SUS",  "pattern": "ring", "c1": "#C51111", "c2": "#9FD3F2"},
+    {"name": "Brawl Stars",    "short": "BS",   "pattern": "ring", "c1": "#FFC800", "c2": "#111111"},
+    {"name": "Clash Royale",   "short": "CR",   "pattern": "ring", "c1": "#1E5BC6", "c2": "#FFC800"},
+    {"name": "Subway Surfers", "short": "SS",   "pattern": "half", "c1": "#FF6A00", "c2": "#1EA7FF"},
+    {"name": "PUBG",           "short": "PUBG", "pattern": "ring", "c1": "#F2A900", "c2": "#111111"},
+    {"name": "Valorant",       "short": "VAL",  "pattern": "ring", "c1": "#FF4655", "c2": "#0F1923"},
+    {"name": "EA FC",          "short": "FC",   "pattern": "ring", "c1": "#0B0B0B", "c2": "#00FF87"},
+    {"name": "Pokémon",        "short": "PKM",  "pattern": "half", "c1": "#FFCB05", "c2": "#3D7DCA"},
+    {"name": "Geometry Dash",  "short": "GD",   "pattern": "ring", "c1": "#00C2FF", "c2": "#FFE600"},
+    {"name": "Fall Guys",      "short": "FG",   "pattern": "ring", "c1": "#FF61C7", "c2": "#7DF9FF"}
+  ]
+}

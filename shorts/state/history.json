@@ -1,0 +1,27 @@
+[
+ {
+  "mode": "race",
+  "theme": "yildizlar",
+  "seed": 101
+ },
+ {
+  "mode": "rings",
+  "theme": "ulkeler",
+  "seed": 102
+ },
+ {
+  "mode": "grow",
+  "theme": "memeler",
+  "seed": 103
+ },
+ {
+  "mode": "multiply",
+  "theme": "superlig",
+  "seed": 34
+ },
+ {
+  "mode": "race",
+  "theme": "superlig",
+  "seed": 34276
+ }
+]
