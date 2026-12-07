@@ -3,13 +3,16 @@ name: English Quiz Channel
 on:
   schedule:
     # Saatler UTC'dir. Amerika (ET) = UTC - 5, Türkiye = UTC + 3
-    - cron: "0 15 * * *"   # her gün uzun video (~10 dk)  -> 10:00 ET / 18:00 TR
+    - cron: "0 15 * * *"   # her gün uzun video (~11 dk)  -> 10:00 ET / 18:00 TR
     - cron: "0 23 * * *"   # her gün Shorts               -> 18:00 ET / 02:00 TR
   workflow_dispatch:
     inputs:
       format:
         description: "long veya short"
         default: "short"
+      topic:
+        description: "math, geo veya boş (sırayla)"
+        default: ""
 
 permissions:
   contents: write
@@ -21,7 +24,7 @@ concurrency:
 jobs:
   video:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -31,19 +34,36 @@ jobs:
           cache: pip
           cache-dependency-path: shorts/requirements.txt
 
-      - name: Yazı tipi ve paketler
+      - name: Paketler
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq fonts-liberation
           pip install -q -r shorts/requirements.txt
+          pip install -q kokoro-onnx soundfile
+
+      - name: Ses modeli (önbellek)
+        uses: actions/cache@v4
+        with:
+          path: quiz/models
+          key: kokoro-v1.0
+
+      - name: Ses modelini indir (önbellekte yoksa)
+        run: python quiz/fetch_assets.py --model
 
       - name: Video üret
+        env:
+          QUIZ_VOICE: ${{ vars.QUIZ_VOICE }}
         run: |
           FORMAT="${{ github.event.inputs.format }}"
           if [ -z "$FORMAT" ]; then
             if [ "${{ github.event.schedule }}" = "0 15 * * *" ]; then FORMAT=long; else FORMAT=short; fi
           fi
-          python quiz/make_quiz.py --format "$FORMAT"
+          TOPIC="${{ github.event.inputs.topic }}"
+          if [ -n "$TOPIC" ]; then
+            python quiz/studio.py --format "$FORMAT" --topic "$TOPIC"
+          else
+            python quiz/studio.py --format "$FORMAT"
+          fi
 
       - name: YouTube'a yükle (İngilizce kanal)
         env:
@@ -71,7 +91,7 @@ jobs:
         run: |
           git config user.name "shorts-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add quiz/state shorts/state || true
+          git add quiz/state || true
           git commit -m "Yeni quiz videosu yüklendi" || exit 0
           git pull --rebase -q
           git push
