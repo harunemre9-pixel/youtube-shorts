@@ -59,7 +59,12 @@
   "c:Australia",
   "s11:India",
   "c:Mali",
-  "c:Guinea"
+  "c:Guinea",
+  "m:6 + 2",
+  "m:4 × 5",
+  "m:49 + 14",
+  "m:25% of 52",
+  "m:3/4 of 48"
  ],
  "runs": [
   {
@@ -79,6 +84,12 @@
    "topic": "geo",
    "seed": 745192,
    "time": "2026-12-08 16:01"
+  },
+  {
+   "format": "short",
+   "topic": "math",
+   "seed": 773878,
+   "time": "2026-12-08 23:51"
   }
  ]
 }
