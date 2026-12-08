@@ -28,5 +28,10 @@
   "mode": "rings",
   "theme": "memeler",
   "seed": 641133
+ },
+ {
+  "mode": "race",
+  "theme": "memeler",
+  "seed": 844522
  }
 ]
