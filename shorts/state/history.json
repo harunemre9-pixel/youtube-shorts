@@ -43,5 +43,10 @@
   "mode": "multiply",
   "theme": "ulkeler",
   "seed": 455238
+ },
+ {
+  "mode": "race",
+  "theme": "oyunlar",
+  "seed": 503258
  }
 ]
