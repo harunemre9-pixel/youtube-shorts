@@ -114,7 +114,12 @@
   "m:3/5 of 35",
   "m:3/4 of 28",
   "m:75% of 20",
-  "m:3/4 of 64"
+  "m:3/4 of 64",
+  "s11:Australia",
+  "c:South Korea",
+  "c:Iceland",
+  "c:Kenya",
+  "c:Lithuania"
  ],
  "runs": [
   {
@@ -146,6 +151,12 @@
    "topic": "math",
    "seed": 833982,
    "time": "2026-12-09 16:39"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 860423,
+   "time": "2026-12-09 23:54"
   }
  ]
 }
