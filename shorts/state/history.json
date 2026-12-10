@@ -48,5 +48,10 @@
   "mode": "race",
   "theme": "oyunlar",
   "seed": 503258
+ },
+ {
+  "mode": "rings",
+  "theme": "ulkeler",
+  "seed": 749189
  }
 ]
