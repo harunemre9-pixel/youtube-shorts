@@ -53,5 +53,10 @@
   "mode": "rings",
   "theme": "ulkeler",
   "seed": 749189
+ },
+ {
+  "mode": "grow",
+  "theme": "oyunlar",
+  "seed": 213459
  }
 ]
