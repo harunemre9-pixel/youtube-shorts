@@ -224,7 +224,12 @@
   "m:75% of 12",
   "m:31²",
   "m:5/8 of 72",
-  "m:4/5 of 35"
+  "m:4/5 of 35",
+  "s01:Russia",
+  "s01:United States",
+  "s00:Sweden",
+  "s00:Portugal",
+  "s11:New Zealand"
  ],
  "runs": [
   {
@@ -280,6 +285,12 @@
    "topic": "math",
    "seed": 6227,
    "time": "2026-12-11 16:28"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 33471,
+   "time": "2026-12-11 23:58"
   }
  ]
 }
