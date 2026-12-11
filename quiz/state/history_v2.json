@@ -169,7 +169,12 @@
   "s01:Indonesia",
   "c:Morocco",
   "c:Pakistan",
-  "s10:United Kingdom"
+  "s10:United Kingdom",
+  "m:29 – 16",
+  "m:37 – 7",
+  "m:25 + 38",
+  "m:14 × 4 – 20",
+  "m:23 × 5 – 18"
  ],
  "runs": [
   {
@@ -213,6 +218,12 @@
    "topic": "geo",
    "seed": 920242,
    "time": "2026-12-10 16:35"
+  },
+  {
+   "format": "short",
+   "topic": "math",
+   "seed": 947235,
+   "time": "2026-12-11 00:01"
   }
  ]
 }
