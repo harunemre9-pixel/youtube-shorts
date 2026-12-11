@@ -58,5 +58,10 @@
   "mode": "grow",
   "theme": "oyunlar",
   "seed": 213459
+ },
+ {
+  "mode": "multiply",
+  "theme": "superlig",
+  "seed": 785230
  }
 ]
