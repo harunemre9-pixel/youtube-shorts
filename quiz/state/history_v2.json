@@ -279,7 +279,12 @@
   "s11:Mongolia",
   "s10:Greece",
   "s10:Philippines",
-  "s11:Spain"
+  "s11:Spain",
+  "m:22 + 17",
+  "m:8 × 2",
+  "m:110 ÷ 10",
+  "m:25% of 56",
+  "m:4/5 of 25"
  ],
  "runs": [
   {
@@ -347,6 +352,12 @@
    "topic": "geo",
    "seed": 90699,
    "time": "2026-12-12 15:58"
+  },
+  {
+   "format": "short",
+   "topic": "math",
+   "seed": 119740,
+   "time": "2026-12-12 23:56"
   }
  ]
 }
