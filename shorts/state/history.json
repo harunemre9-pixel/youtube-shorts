@@ -63,5 +63,10 @@
   "mode": "multiply",
   "theme": "superlig",
   "seed": 785230
+ },
+ {
+  "mode": "rings",
+  "theme": "burclar",
+  "seed": 909382
  }
 ]
