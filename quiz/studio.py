@@ -32,7 +32,7 @@ from core import FFMPEG, _tone, _sweep, _noise, _mix  # noqa: E402
 import make_quiz as geo  # noqa: E402
 from flags import flag_card  # noqa: E402
 
-FPS = 30
+FPS = 60
 SR = 44100
 OUT = os.path.join(HERE, "output")
 STATE = os.path.join(HERE, "state", "history_v2.json")
@@ -154,6 +154,36 @@ def block_sprite(text, size, max_w, max_lines, fill=WHITE, stroke=7):
         d.text((w / 2, stroke + 4 + i * lh + lh / 2), x, font=f, fill=fill, anchor="mm", stroke_width=stroke,
                stroke_fill=INK)
     return shadow_sprite(img, (0, 8), 10, 120)
+
+
+def equation_sprite(lines, size):
+    """Emoji denklemi: '@ad' parçaları ikon, diğerleri yazı."""
+    f, es, gap = FF(size), int(size * 1.18), int(size * 0.2)
+    lh = int(size * 1.32)
+    rows = [[(p, es if p[0] == "@" else int(f.getlength(p))) for p in ln] for ln in lines]
+    W = max(sum(w + gap for _, w in r) for r in rows) + 40
+    img = Image.new("RGBA", (W, lh * len(rows) + 30), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for k, r in enumerate(rows):
+        x, y = (W - sum(w + gap for _, w in r) + gap) / 2, 15 + k * lh + lh / 2
+        for p, w in r:
+            if p[0] == "@":
+                img.alpha_composite(emo(p[1:], es), (int(x), int(y - es / 2)))
+            else:
+                d.text((x, y), p, font=f, fill=GOLDY if k == len(rows) - 1 else WHITE, anchor="lm",
+                       stroke_width=8, stroke_fill=INK)
+            x += w + gap
+    return shadow_sprite(img, (0, 8), 10, 120)
+
+
+def sunburst(frame, cx, cy, ang, alpha=30, n=12, color=WHITE):
+    d = ImageDraw.Draw(frame, "RGBA")
+    R = 2400
+    for k in range(n):
+        a = ang + k / n * 2 * math.pi
+        b = a + math.pi / n
+        d.polygon(((cx, cy), (cx + R * math.cos(a), cy + R * math.sin(a)),
+                   (cx + R * math.cos(b), cy + R * math.sin(b))), fill=color + (alpha,))
 
 
 def pill_sprite(text, size, fill, tcol=WHITE, pad=0.9, outline=None):
@@ -280,7 +310,82 @@ def math_q(rng, lv):
     return f"{num}/{den} of {n}", f"{num} {name} of {n}", num * n // den, [n // den]
 
 
+PUZZLE_EMO = ["rocket", "star", "heart", "crown", "bell", "globe", "trophy", "alarm", "brain", "books"]
+
+
+def emoji_puzzle(rng, lv):
+    """Emoji denklemi: ilk satırlar değerleri verir, son satır sorulur."""
+    a, b, c = rng.sample(PUZZLE_EMO, 3)
+    va, vb, vc = rng.sample(range(2, 6 + 2 * lv), 3)
+    A, B, C = "@" + a, "@" + b, "@" + c
+    if lv == 1:
+        lines = [[A, "+", A, "=", str(2 * va)], [A, "+", B, "=", str(va + vb)], [B, "+", B, "= ?"]]
+        ans, extra = 2 * vb, [va + vb, vb]
+    elif lv == 2:
+        lines = [[A, "+", A, "+", A, "=", str(3 * va)], [A, "+", B, "=", str(va + vb)], [A, "×", B, "= ?"]]
+        ans, extra = va * vb, [va + vb, va * vb + va]
+    else:
+        lines = [[A, "+", A, "=", str(2 * va)], [A, "×", B, "=", str(va * vb)], [B, "+", C, "=", str(vb + vc)],
+                 [C, "+", A, "×", B, "= ?"]]
+        ans, extra = vc + va * vb, [(vc + va) * vb, va + vb + vc]      # işlem önceliği tuzağı
+    key = "e:" + "".join(f"{e[0]}{v}" for e, v in ((a, va), (b, vb), (c, vc)))
+    return dict(cat="EMOJI PUZZLE", lines=lines, spoken="Solve the emoji puzzle! What is the last line worth?",
+                think=3.0), ans, extra, key
+
+
+def sequence_q(rng, lv):
+    r = rng.randint
+    kind = rng.choice({1: ["add"], 2: ["add", "mul"], 3: ["mul", "sq", "grow"], 4: ["fib", "grow", "dbl1"]}[lv])
+    if kind == "add":
+        a, d = r(1, 12), r(2, 5) if lv == 1 else r(6, 15)
+        s = [a + d * k for k in range(5)]
+    elif kind == "mul":
+        a, m = r(1, 4), rng.choice([2, 3])
+        s = [a * m ** k for k in range(5)]
+    elif kind == "sq":
+        a = r(1, 7)
+        s = [(a + k) ** 2 for k in range(5)]
+    elif kind == "grow":
+        a, d = r(1, 9), r(1, 4)
+        s = [a + sum(d + j for j in range(k)) for k in range(5)]
+    elif kind == "fib":
+        s = [r(1, 5), r(2, 8)]
+        while len(s) < 6:
+            s.append(s[-1] + s[-2])
+    else:
+        s = [r(2, 6)]
+        while len(s) < 5:
+            s.append(s[-1] * 2 + 1)
+    ans, shown = s[-1], s[:-1]
+    txt = ", ".join(map(str, shown))
+    return dict(cat="WHAT COMES NEXT?", display=txt + ", ?", spoken=f"What number comes next? {txt}",
+                think=2.0 if lv > 2 else 1.0), ans, [ans + s[-2] - s[-3], 2 * s[-2] - s[-3]], "s:" + txt
+
+
+def missing_q(rng, lv):
+    r = rng.randint
+    if lv == 1 or (lv == 2 and rng.random() < 0.5):
+        a, x = (r(3, 15), r(2, 12)) if lv == 1 else (r(15, 60), r(12, 48))
+        disp, sp = f"{a} + ? = {a + x}", f"{a} plus what equals {a + x}?"
+    elif lv < 4:
+        a, x = (r(3, 9), r(3, 12)) if lv == 2 else (r(6, 14), r(7, 15))
+        disp, sp = f"{a} × ? = {a * x}", f"{a} times what equals {a * x}?"
+    else:
+        a, x, c = r(6, 14), r(6, 15), r(3, 30)
+        disp, sp = f"{a} × ? + {c} = {a * x + c}", f"{a} times what, plus {c}, equals {a * x + c}?"
+    return dict(cat="MISSING NUMBER", display=disp, spoken=sp, think=1.0 if lv > 2 else 0.0), x, [], "x:" + disp
+
+
 def make_math(rng, lv, used):
+    gen = rng.choices([None, emoji_puzzle, sequence_q, missing_q], [5, 2, 2, 2])[0]
+    for _ in range(50 if gen else 0):
+        q, ans, extra, key = gen(rng, lv)
+        if key in used:
+            continue
+        opts = [ans] + _distract(rng, ans, extra)
+        rng.shuffle(opts)
+        return dict(q, type="math", q=None, options=[str(o) for o in opts], answer=opts.index(ans), diff=lv, key=key,
+                    fact=None, answer_text=str(ans))
     for _ in range(50):
         disp, spoken, ans, extra = math_q(rng, lv)
         key = "m:" + disp
@@ -299,7 +404,20 @@ GEO_EMO = {"capital": "city", "capital_rev": "city", "continent": "globe", "pop"
            "flag": None}
 
 
+def q_pickflag(rng, diff, used):
+    """'Which flag is Japan?' – dört bayraktan seç."""
+    q = geo.q_flag(rng, diff, used)
+    if not q:
+        return None
+    return dict(q, type="pickflag", cat="FIND THE FLAG", q=f"Which flag belongs to {q['flag']}?", flag=None,
+                flags=True)
+
+
+geo.GENS["pickflag"] = q_pickflag
+
+
 def make_geo(rng, lv, used, weights):
+    weights = dict(weights, pickflag=3)
     q = None
     types, wts = list(weights), list(weights.values())
     for attempt in range(80):
@@ -327,13 +445,16 @@ TOPICS = {
                  titles=["MATH CHALLENGE ⏰ Can You Pass This Math Quiz? 😱 Easy to Expert",
                          "Only Geniuses Can Pass This Math Quiz 🧠 {n} Questions, Easy to Expert",
                          "Mental Math Quiz 🔢 Can You Solve All {n}? Easy, Medium, Hard, Expert",
-                         "How Fast Is Your Brain? 🧠 {n} Question Math Challenge"]),
+                         "How Fast Is Your Brain? 🧠 {n} Question Math Challenge",
+                         "Emoji Puzzles, Sequences & Mental Math 🤯 {n} Questions, Easy to Expert",
+                         "Will You Survive the EXPERT Level? 😱 {n} Question Math Quiz"]),
     "geo": dict(levels=[1, 2, 3], title=("HOW GOOD IS YOUR", "GEOGRAPHY?"), word="geography",
                 emojis=["globe", "flag", "map", "trophy"],
                 titles=["GEOGRAPHY QUIZ 🌍 Can You Get {n}/{n}? Easy, Medium, Hard",
                         "Flags, Capitals & Countries Quiz 🌎 {n} Questions – How Smart Are You?",
                         "Only Geography Experts Get {n}/{n} 🌍 Ultimate World Quiz",
-                        "Guess the Country, Flag & Capital 🌍 {n} Question Geography Challenge"]),
+                        "Guess the Country, Flag & Capital 🌍 {n} Question Geography Challenge",
+                        "Can You Find the Right Flag? 🚩 {n} Question World Quiz (Easy to Hard)"]),
 }
 
 
@@ -400,12 +521,18 @@ def sfx_bank():
             out[i:i + len(s)] += s
         return out
 
+    def riser():
+        t = np.arange(int(3.0 * SR)) / SR
+        ph = 2 * np.pi * np.cumsum(180 + 420 * (t / 3) ** 2) / SR
+        return (np.sin(ph) * (t / 3) ** 2 * 0.5 * (1 + 0.5 * np.sin(2 * np.pi * 9 * t))
+                * np.minimum(1, (3 - t) / 0.03)).astype(np.float32)
+
     def confetti():
         return _mix((_noise(0.5, 6, lo=2, hi=10, seed=9), 0.5), (_sweep(900, 2400, 0.25, 8), 0.2))
 
     return {"pop": pop(), "whoosh": whoosh(), "tick": _tone(1350, 0.05, 90, ((2, 0.3),)),
             "tock": _tone(900, 0.05, 90), "correct": correct(), "fanfare": fanfare(), "confetti": confetti(),
-            "boing": _sweep(300, 700, 0.18, 12)}
+            "boing": _sweep(300, 700, 0.18, 12), "riser": riser()}
 
 
 def music(total, rng):
@@ -501,7 +628,36 @@ class Video:
     def base(self, lv, t):
         img, T = self.bg(lv)
         ox = int(t * 26) % T
-        return img.crop((ox, 0, ox + self.W, self.H))
+        fr = img.crop((ox, 0, ox + self.W, self.H))
+        # derinlik: yavaşça yükselen yarı saydam konu ikonları
+        ks = TOPICS[self.topic]["emojis"]
+        for k in range(7):
+            s = 90 + (k * 37) % 80
+            span = self.H + 2 * s
+            y = self.H + s - (t * (22 + k * 7 % 25) + k * span / 7 * 1.7) % span
+            x = self.W * ((k * 0.37 + 0.06) % 1) + math.sin(t * 0.6 + k) * 40
+            self.sp.put(fr, ("float", k), emo(ks[k % len(ks)], s), x, y, 1, 0.2)
+        return fr
+
+    def wipe(self, fr, t, total, lv, first=False):
+        """Bölümler arası çapraz renkli perde geçişi (kapanış 0.28 sn, açılış 0.28 sn)."""
+        D = 0.28
+        if t < D and not first:
+            k0, k1 = ease_out(t / D), 1.0
+        elif t > total - D:
+            k0, k1 = 0.0, 1 - ease_out((total - t) / D)
+        else:
+            return
+        sl = self.H * 0.35
+        span = self.W + 2 * sl + 120
+        d = ImageDraw.Draw(fr)
+        for pad, col in ((60, GOLDY), (0, LEVELS[lv]["dark"])):
+            a, b = -sl - 60 + span * k0 - pad, -sl - 60 + span * k1 + pad
+            if k0 == 0:
+                a = -2 * sl - 200
+            if k1 == 1:
+                b = self.W + 2 * sl + 200
+            d.polygon([(a + sl, 0), (b + sl, 0), (b, self.H), (a, self.H)], fill=col)
 
     # ---------- sabit parçalar
     def make_logo(self, D):
@@ -549,7 +705,32 @@ class Video:
                 d.text((120, y + 27), name, font=FF(26), fill=(255, 255, 255, 150), anchor="mm")
         return img
 
+    def flag_sprites(self, q, lv):
+        w, h = (320, 250) if self.long else (410, 290)
+        out = []
+        for i, o in enumerate(q["options"]):
+            row = []
+            for state in ("n", "ok", "dim"):
+                img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+                d = ImageDraw.Draw(img)
+                d.rounded_rectangle((0, 0, w - 1, h - 1), radius=34, fill=GREEN if state == "ok" else WHITE,
+                                    outline=INK, width=5)
+                fl = flag_card(o, w - 50, h - 80)
+                img.alpha_composite(fl, ((w - fl.width) // 2, max(0, (h - 52 - fl.height) // 2 + 4)))
+                tcol = WHITE if state == "ok" else INK
+                # cevap açılınca her bayrağın ülkesi yazılır
+                s = "ABCD"[i] if state == "n" else o
+                d.text((w / 2, h - 32), s, font=FF(fit(s, w - 40, 42)), fill=tcol, anchor="mm")
+                spr = shadow_sprite(img, (0, 8), 8, 120)
+                if state == "dim":
+                    spr.putalpha(spr.getchannel("A").point(lambda v: int(v * 0.6)))
+                row.append(spr)
+            out.append(row)
+        return out
+
     def option_sprites(self, q, lv):
+        if q.get("flags"):
+            return self.flag_sprites(q, lv)
         if self.long:
             w, h = 700, 118
         else:
@@ -587,7 +768,11 @@ class Video:
             out.append(row)
         return out
 
-    def opt_pos(self):
+    def opt_pos(self, q):
+        if q.get("flags"):
+            if self.long:
+                return [(500 + i * 350, 760) for i in range(4)]
+            return [(270 + (i % 2) * 440, 1090 + (i // 2) * 320) for i in range(4)]
         if self.long:
             xs, ys = (690, 1420), (705, 860)
             return [(xs[0], ys[0]), (xs[1], ys[0]), (xs[0], ys[1]), (xs[1], ys[1])]
@@ -616,7 +801,9 @@ class Video:
         top = LEVELS[self.max_lv]["name"].lower()
         line = (f"Welcome to Fatur Q! Can you pass this {T['word']} quiz? There are {self.n} questions, from easy to "
                 f"{top}. Answer before the time runs out, and keep score. Let's go!") if self.long else \
-            f"Can you get all {self.n} right? Let's go!"
+            self.rng.choice([f"Can you get all {self.n} right? The last one is the hardest!",
+                             f"{self.n} questions, and they keep getting harder. Ready?",
+                             f"Only a true genius gets all {self.n}. Let's go!"])
         dur = max(3.0 if self.long else 2.0, self.speak(line, self.now + 0.3) + 0.8)
         a, b = T["title"]
         s1 = text_sprite(a, 130 if self.long else 110, WHITE, 9, max_w=self.W - 160)
@@ -627,6 +814,7 @@ class Video:
         for fi in range(int(dur * FPS)):
             t = fi / FPS
             fr = self.base(1, self.now)
+            sunburst(fr, self.W / 2, cy2, t * 0.35)
             self.sp.put(fr, "i1", s1, self.W / 2, cy1, ease_back(t / 0.45))
             self.sp.put(fr, "i2", s2, self.W / 2, cy2, ease_back((t - 0.2) / 0.45))
             gap = 270 if self.long else 240
@@ -639,6 +827,7 @@ class Video:
                 self.sp.put(fr, ("ie", i), e, x, ey + bob, ease_back(k))
             if not self.long:
                 self.sp.put(fr, "logo", self.logo, self.W / 2, 360)
+            self.wipe(fr, t, dur, 1, first=True)
             self.emit(enc, fr)
 
     def seg_level(self, enc, lv, cnt):
@@ -656,10 +845,12 @@ class Video:
         for fi in range(int(dur * FPS)):
             t = fi / FPS
             fr = self.base(lv, self.now)
+            sunburst(fr, self.W / 2, 720, t * 0.5, 38)
             self.sp.put(fr, ("l1", lv), s1, self.W / 2, 290, ease_back(t / 0.45))
             self.sp.put(fr, ("l2", lv), s2, self.W / 2, 480, ease_back((t - 0.15) / 0.45))
             self.sp.put(fr, ("le", lv), e, self.W / 2, 720 + math.sin(t * 4) * 10, ease_back((t - 0.3) / 0.5))
             self.sp.put(fr, ("l3", lv), s3, self.W / 2, 930, ease_out((t - 0.5) / 0.3))
+            self.wipe(fr, t, dur, lv)
             self.emit(enc, fr)
 
     def seg_question(self, enc, i, q):
@@ -667,6 +858,12 @@ class Video:
         L = LEVELS[lv]
         long = self.long
         hook = self.rng.choice(HOOKS)
+        if q["type"] == "math" and q["cat"] != "MATH":
+            a, _, b = q["cat"].rpartition(" ")
+            hook = (a, b)
+        if i == self.n - 1:
+            hook = ("FINAL", "QUESTION!")
+        think = self.T_THINK + q.get("think", 0.0)
         s_hook = two_tone(hook[0], hook[1], 64 if long else 70, (1100 if long else 900))
         s_pill = pill_sprite(f"Level: {L['name'].title()}", 32 if long else 38, L["dark"], WHITE)
         s_badge = self.badge(i + 1)
@@ -675,12 +872,15 @@ class Video:
             media = flag_card(q["flag"], 470 if long else 640, 250 if long else 340)
         elif q.get("emo"):
             media = emo(q["emo"], 170 if long else 220)
-        if q["type"] == "math":
+        if q.get("lines"):
+            n_l = len(q["lines"])
+            s_q = equation_sprite(q["lines"], (108 if n_l == 3 else 86) if long else (120 if n_l == 3 else 104))
+        elif q["type"] == "math":
             s_q = text_sprite(q["display"], 170 if long else 150, WHITE, 10, max_w=self.W - 200)
         else:
             s_q = block_sprite(q["q"], 72 if long else 70, 1500 if long else 940, 2 if long else 3)
         opts = self.option_sprites(q, lv)
-        pos = self.opt_pos()
+        pos = self.opt_pos(q)
         s_ladder = self.ladder(lv) if long else None
         check = emo("check", 96)
         clock = emo("alarm", 92 if long else 100)
@@ -695,6 +895,8 @@ class Video:
                 y_media, y_q = 0, 410
             if q["type"] == "math":
                 y_q = 420
+            if q.get("flags"):
+                y_q = 430
             timer = (520, 1600, 985, 30)
         else:
             y_hook, y_pill, y_badge = 250, 340, (120, 120)
@@ -703,15 +905,21 @@ class Video:
             else:
                 y_media, y_q = 0, 700
             if q["type"] == "math":
-                y_q = 720
+                y_q = 675
+            if q.get("flags"):
+                y_q = 700
             timer = (110, 840, 1640, 32)
 
         # ses zamanlaması
         t0 = self.now
         prefix = f"Question {i + 1}. " if long else ""
+        if i == self.n - 1:
+            prefix = "Final question! "
+        elif long and i == self.n // 2:
+            prefix = "You're halfway there! " + prefix
         vq = self.speak(prefix + q["spoken"], t0 + 0.35)
         ts = max(1.1, 0.35 + vq + 0.25)
-        tr = ts + self.T_THINK
+        tr = ts + think
         letter = "ABCD"[q["answer"]]
         ans_line = self.rng.choice([f"The answer is {letter}, {q['answer_text']}!",
                                     f"It's {q['answer_text']}!",
@@ -723,8 +931,9 @@ class Video:
         self.sound("whoosh", 0.5, t0)
         for k in range(len(opts)):
             self.sound("pop", 0.35, t0 + 0.55 + k * 0.1)
-        for s in range(int(self.T_THINK)):
-            last = self.T_THINK - s <= 3
+        self.sound("riser", 0.22, t0 + tr - 3.0)
+        for s in range(int(think)):
+            last = think - s <= 3
             self.sound("tick" if last else "tock", 0.5 if last else 0.22, t0 + ts + s)
         self.sound("correct", 0.65, t0 + tr)
         self.sound("confetti", 0.35, t0 + tr)
@@ -740,11 +949,14 @@ class Video:
                 [(255, 222, 40), (255, 80, 120), (80, 200, 255), (120, 255, 140), WHITE]), prng.uniform(0, 6.28),
                 prng.uniform(8, 16)))
 
+        s_sweep = Image.new("RGBA", (46, opts[ci][1].height - 60), (255, 255, 255, 120)) \
+            .rotate(-18, expand=True, resample=Image.BICUBIC)
         for fi in range(int(total * FPS)):
             t = fi / FPS
             fr = self.base(lv, self.now)
-            out_k = ease_out((t - te) / 0.3) if t > te else 0
-            alpha = 1 - out_k
+            alpha = 1
+            if t >= tr:
+                sunburst(fr, cx_ok, cy_ok, t * 0.6, int(40 * ease_out((t - tr) / 0.3)), color=GOLDY)
             drop = ease_out(t / 0.35)
             self.sp.put(fr, "hook" + str(i), s_hook, self.W / 2, y_hook - (1 - drop) * 140, 1, alpha)
             self.sp.put(fr, "pill" + str(i), s_pill, self.W / 2, y_pill - (1 - drop) * 140, 1, alpha)
@@ -758,15 +970,38 @@ class Video:
                             alpha)
             self.sp.put(fr, "q" + str(i), s_q, self.W / 2, y_q, ease_back((t - 0.1) / 0.45), alpha)
             revealed = t >= tr
+            urgent = ts < t < tr and tr - t <= 3
             for k, (ox, oy) in enumerate(pos[:len(opts)]):
-                sc = ease_back((t - 0.55 - k * 0.1) / 0.35)
+                inn = ease_back((t - 0.55 - k * 0.1) / 0.4)
+                sc = 1.0
+                if inn < 1 or t < 1.4:      # şıklar iki yandan kayarak gelir
+                    ox += (1 - inn) * (self.W * 0.9) * (1 if ox > self.W / 2 or (not long and k % 2) else -1)
+                if urgent:
+                    ox += math.sin(t * 46 + k) * 2.5 * (1 - (tr - t) / 3)
                 st = 0
                 if revealed:
                     st = 1 if k == ci else 2
                     if k == ci:
                         u = (t - tr) / 0.35
-                        sc = 1 + 0.08 * math.sin(min(1, u) * math.pi)
+                        sc = 1 + 0.16 * math.sin(min(1, u) * math.pi)
+                    else:
+                        sc = 1 - 0.1 * ease_out((t - tr) / 0.25)
                 self.sp.put(fr, ("o", i, k, st), opts[k][st], ox, oy, sc, alpha)
+            if revealed and 0.3 < t - tr < 0.8:      # doğru şıkkın üzerinden geçen parıltı
+                hw = opts[ci][1].width / 2 - 70
+                self.sp.put(fr, ("sweep", i), s_sweep, cx_ok - hw + 2 * hw * (t - tr - 0.3) / 0.5, cy_ok)
+            if urgent:      # son 3 saniye: nabız gibi atan kırmızı çerçeve
+                p = 1 - ((t - ts) % 1)
+                dd = ImageDraw.Draw(fr, "RGBA")
+                for g in range(5):
+                    dd.rectangle((g * 9, g * 9, self.W - 1 - g * 9, self.H - 1 - g * 9),
+                                 outline=(255, 40, 40, int(150 * p * (1 - g / 5))), width=9)
+            if not long:      # ilerleme noktaları
+                dd = ImageDraw.Draw(fr)
+                for k in range(self.n):
+                    x = self.W / 2 + (k - (self.n - 1) / 2) * 92
+                    dd.rounded_rectangle((x - 40, 112, x + 40, 130), radius=9, outline=INK, width=3,
+                                         fill=GREEN if k < i or (k == i and revealed) else GOLDY if k == i else WHITE)
             # zaman çubuğu
             x0, x1, ty, th = timer
             if ts - 0.3 <= t < tr + 0.6 and alpha > 0.05:
@@ -775,7 +1010,7 @@ class Video:
                 yy = ty + (1 - appear) * 60
                 d.rounded_rectangle((x0 - 6, yy - 6, x1 + 6, yy + th + 6), radius=(th + 12) // 2, fill=INK)
                 d.rounded_rectangle((x0, yy, x1, yy + th), radius=th // 2, fill=(255, 255, 255))
-                frac = 1 - min(1, max(0, (t - ts) / self.T_THINK))
+                frac = 1 - min(1, max(0, (t - ts) / think))
                 if frac > 0.02:
                     xe = x0 + (x1 - x0) * frac
                     col = lerp((239, 68, 68), (250, 204, 21), min(1, frac * 2)) if frac < 0.5 else \
@@ -786,7 +1021,7 @@ class Video:
                                         fill=lerp(col, WHITE, 0.45))
                 else:
                     xe = x0
-                left = max(0, math.ceil(self.T_THINK - (t - ts) - 1e-6)) if t >= ts else int(self.T_THINK)
+                left = max(0, math.ceil(think - (t - ts) - 1e-6)) if t >= ts else int(think)
                 ang = math.sin(t * 18) * (14 if left <= 3 else 6)
                 cl = self.sp.variant(("clk", round(ang)), clock.rotate(round(ang), resample=Image.BICUBIC), 1, 1)
                 fr.paste(cl, (int(xe - cl.width / 2), int(yy + th / 2 - cl.height / 2 - 6)), cl)
@@ -814,6 +1049,7 @@ class Video:
                         dx, dy = math.cos(rot) * sz, math.sin(rot) * sz * 0.5
                         d.polygon([(px - dx, py - dy), (px + dy, py - dx * 0.6), (px + dx, py + dy),
                                    (px - dy, py + dx * 0.6)], fill=col)
+            self.wipe(fr, t, total, lv)
             self.emit(enc, fr)
 
     def seg_outro(self, enc):
@@ -848,6 +1084,7 @@ class Video:
         for fi in range(int(dur * FPS)):
             t = fi / FPS
             fr = self.base(lv, self.now)
+            sunburst(fr, self.W / 2, self.H * 0.45, t * 0.35, 34)
             if self.long:
                 self.sp.put(fr, "ot", title, self.W / 2, 120, ease_back(t / 0.45))
                 for k, r in enumerate(rows):
@@ -859,6 +1096,7 @@ class Video:
                 self.sp.put(fr, "obig", big, self.W / 2, 860, ease_back((t - 0.2) / 0.45))
                 self.sp.put(fr, "os", sub, self.W / 2, 1120, ease_out((t - 0.5) / 0.4))
                 self.sp.put(fr, "ob", bell, self.W / 2, 1320 + math.sin(t * 6) * 8, ease_back((t - 0.7) / 0.4))
+            self.wipe(fr, t, dur + 1, lv)
             self.emit(enc, fr)
 
     # ---------- üretim
@@ -929,24 +1167,45 @@ class Video:
 
 
 # ================================================================== küçük resim
-def thumbnail(path, topic, n, rng):
+def thumbnail(path, topic, n, rng, qs):
+    """Solda iddialı başlık, sağda eğik kartta videodan gerçek bir soru."""
     W, H = 1280, 720
-    lv = rng.choice([1, 3, 4] if topic == "math" else [1, 3])
-    L = LEVELS[lv]
+    L = LEVELS[rng.choice(TOPICS[topic]["levels"])]
     g = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
     arr = np.array(L["top"], np.float32) * (1 - g) + np.array(L["bot"], np.float32) * g
-    img = Image.fromarray(np.repeat(arr, W, axis=1).astype(np.uint8)).convert("RGBA")
-    T = TOPICS[topic]
-    a, b = T["title"]
-    s1 = text_sprite(a, 104, WHITE, 9, max_w=1180)
-    s2 = text_sprite(b, 120, GOLDY, 10, max_w=1180)
-    img.alpha_composite(s1, ((W - s1.width) // 2, 40))
-    img.alpha_composite(s2, ((W - s2.width) // 2, 165))
-    em = [emo(k, 210) for k in (T["emojis"][:2] + ["scream"])]
-    for i, e in enumerate(em):
-        img.alpha_composite(e, (int(W / 2 + (i - 1) * 330 - 105), 345))
-    p = pill_sprite(f"{n} QUESTIONS", 54, (239, 68, 68), WHITE, outline=WHITE)
-    img.alpha_composite(p, ((W - p.width) // 2, 590))
+    img = Image.fromarray(np.repeat(arr, W, axis=1).astype(np.uint8))
+    sunburst(img, 900, 360, rng.random(), 46)
+    img = img.convert("RGBA")
+    # soru kartı
+    puzzles = [q for q in qs if q.get("lines") and len(q["lines"]) == 3]
+    flags = [q["flag"] for q in qs if q.get("flag")]
+    card = Image.new("RGBA", (600, 470), (0, 0, 0, 0))
+    ImageDraw.Draw(card).rounded_rectangle((4, 4, 595, 465), radius=50, fill=L["dark"], outline=WHITE, width=10)
+    if topic == "math" and puzzles:
+        inner = equation_sprite(rng.choice(puzzles)["lines"], 92)
+    elif topic == "math":
+        hard = [q for q in qs if q.get("display")][-12:]
+        inner = text_sprite(rng.choice(hard)["display"], 150, WHITE, 9, max_w=520)
+    elif flags:
+        inner = flag_card(rng.choice(flags[-8:]), 470, 320)
+    else:
+        inner = emo("globe", 340)
+    k = min(1, 560 / inner.width, 430 / inner.height)
+    inner = inner.resize((int(inner.width * k), int(inner.height * k)), Image.LANCZOS)
+    card.alpha_composite(inner, ((600 - inner.width) // 2, (470 - inner.height) // 2))
+    card = shadow_sprite(card, (0, 14), 16, 150).rotate(-5, expand=True, resample=Image.BICUBIC)
+    img.alpha_composite(card, (W - card.width + 40, 20))
+    # başlık
+    words = rng.choice([["CAN YOU", "PASS", "THIS?"], ["HOW", "SMART", "ARE YOU?"],
+                        ["TEST", "YOUR", "BRAIN!"]])
+    y = 30
+    for j, w in enumerate(words):
+        sp = text_sprite(w, 168 if j == 1 else 130, GOLDY if j == 1 else WHITE, 11, max_w=560)
+        img.alpha_composite(sp, (max(0, 315 - sp.width // 2), y))
+        y += sp.height - 34
+    img.alpha_composite(emo(rng.choice(["scream", "exploding", "thinking"]), 230), (W - 280, H - 250))
+    pl = pill_sprite(f"{n} QUESTIONS", 62, (239, 68, 68), WHITE, outline=WHITE)
+    img.alpha_composite(pl, (315 - pl.width // 2, H - pl.height - 14))
     img.convert("RGB").save(path, quality=92)
 
 
@@ -1010,7 +1269,7 @@ def main():
                 f"Comment your score below and subscribe to FaturQ for a new quiz every day!\n\n"
                 f"Icons: Microsoft Fluent Emoji (MIT License).\n\n#quiz #{word} #trivia")
         thumb = stem + ".jpg"
-        thumbnail(os.path.join(OUT, thumb), topic, nq, rng)
+        thumbnail(os.path.join(OUT, thumb), topic, nq, rng, qs)
         meta.update(title=title, description=desc, tags=tags, thumbnail=thumb)
     else:
         desc = (f"Can you get all {nq} right? Comment your score! 👇\nNew quiz every day on FaturQ.\n\n"
