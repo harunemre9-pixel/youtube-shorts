@@ -33,13 +33,14 @@ THEME_NAMES = {"superlig": "Süper Lig", "oyunlar": "Oyunlar", "memeler": "Memel
 
 TITLES = {
     "race": ["{name} Top Yarışı! {question} 🏆", "{name} yarışıyor! {cta} 🏁",
-             "Büyük {name} Yarışı! Kim birinci olacak? 🏆"],
+             "Büyük {name} Yarışı! Kim birinci olacak? 🏆", "Kazananı tahmin et! {name} Yarışı 😱",
+             "Favorini seç, yarış başlıyor! {name} 🏁"],
     "rings": ["{name} çemberlerden kaçıyor! {question} 🌀", "Çemberden ilk kim kaçacak? {name} 🌀",
-              "{name}: Çemberden Kaç! {question}"],
+              "{name}: Çemberden Kaç! {question}", "SON ÇEMBERİ KİM KIRACAK? {name} 😱"],
     "grow": ["Her çarpışta büyüyor! {question} 📈", "{name}: Her çarpışta 2 katı büyüyor! 😱",
-             "En büyük kim olacak? {name} 📈"],
-    "multiply": ["{a} vs {b}! Her çarpışta 2'ye katlanıyor 💥", "{a} mı {b} mi? Çoğalma Savaşı 💥",
-                 "{a} vs {b}: Kim daha çok çoğalacak? 😱"],
+             "En büyük kim olacak? {name} 📈", "Altın 2X'i kapan 2 KATINA çıkıyor! {name} 🤯"],
+    "multiply": ["{a} vs {b}! Her çarpışta 2'ye katlanıyor 💥", "{a} {a_mi} {b} {b_mi}? Çoğalma Savaşı 💥",
+                 "{a} vs {b}: Kim daha çok çoğalacak? 😱", "{a} {a_mi} {b} {b_mi}? Son 10 saniyeye dikkat! ⏰"],
 }
 
 RULES = {
@@ -51,6 +52,12 @@ RULES = {
     "multiply": "Her top duvara çarpınca ikiye bölünüyor, rakip toplar çarpışınca ikisi de patlıyor. "
                 "Süre bitince en çok topu olan kazanır.",
 }
+
+
+def soru_eki(name):
+    """Ünlü uyumu: Trabzonspor mu, Beşiktaş mı, Fenerbahçe mi."""
+    v = [c for c in name.replace("I", "ı").replace("İ", "i").lower() if c in "aıoueiöü"]
+    return {"a": "mı", "ı": "mı", "o": "mu", "u": "mu", "ö": "mü", "ü": "mü"}.get(v[-1] if v else "", "mi")
 
 
 def load_themes():
@@ -123,7 +130,8 @@ def make_one(args, themes, history, log=print):
 
     names = [it["name"] for it in m.items]
     fmt = dict(name=theme["name"], question=theme["question"], cta=theme["cta"],
-               a=names[0], b=names[1] if len(names) > 1 else "")
+               a=names[0], b=names[1] if len(names) > 1 else "",
+               a_mi=soru_eki(names[0]), b_mi=soru_eki(names[-1 if len(names) < 2 else 1]))
     title = rng.choice(TITLES[mode_key]).format(**fmt)
     if len(title) > 90:
         title = title[:90]
