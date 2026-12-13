@@ -5,17 +5,17 @@ import random
 from PIL import Image, ImageDraw
 
 from core import (W, H, FPS, COUNTDOWN, GOLD, GREY, Sound, ball_img, glow_img, bar_sprite, hub_sprite,
-                  header, draw_countdown, leaderboard, winner_banner, podium_overlay, paste_fade, Confetti,
-                  hex2rgb, txt, collide_capsule)
+                  header, draw_countdown, leaderboard, winner_banner, podium_overlay, Confetti, background,
+                  hex2rgb, txt, collide_capsule, trail, history, Impact, Toasts)
 
-SUB = 8
+SUB = 4
 DT = 1.0 / (FPS * SUB)
-R = 26
+R = 31
 GRAV = 2200.0
 LEFT, RIGHT = 40, 1040
 VMAX = 1700.0
-BANNER, PODIUM, MAX_RACE = 2.6, 4.8, 80.0
-TARGET_MIN, TARGET_MAX = 30.0, 48.0
+BANNER, PODIUM, MAX_RACE = 2.4, 3.8, 80.0
+TARGET_MIN, TARGET_MAX = 24.0, 40.0
 GATE_Y = 980
 BK = 100
 
@@ -145,7 +145,7 @@ def simulate(c, n, rng):
     for slot, i in enumerate(slots):
         row, col = divmod(slot, 6)
         px[i] = 150 + col * 156 + (40 if row % 2 else 0)
-        py[i] = 760 + row * 75
+        py[i] = 745 + row * 75
 
     finish_t, order, events = [None] * n, [], []
     last_snd = [-1.0] * n
@@ -327,7 +327,7 @@ class Race:
             else:
                 self.sound.add(t, "thud", 0.14 * s + 0.04)
         for k in range(3):
-            self.sound.add(k, "beep", 0.35)
+            self.sound.add(k * COUNTDOWN / 3, "beep", 0.35)
         self.sound.add(COUNTDOWN, "go", 0.4)
         ft = self.sim["first_t"]
         self.sound.add(ft, "whistle", 0.22)
@@ -348,20 +348,25 @@ class Race:
     def _prep(self):
         c, pal = self.course, self.pal
         S = 2
-        img = Image.new("RGB", (W * S, c.height * S), pal["bg"])
+        img = background(pal, c.height).resize((W * S, c.height * S), Image.BILINEAR)
         d = ImageDraw.Draw(img)
-        for y in range(0, c.height, 240):
-            if (y // 240) % 2:
-                d.rectangle((0, y * S, W * S, (y + 240) * S), fill=pal["bg2"])
         d.rectangle((0, 0, LEFT * S, c.height * S), fill=pal["wall"])
         d.rectangle((RIGHT * S, 0, W * S, c.height * S), fill=pal["wall"])
-        d.line(((LEFT * S, 0), (LEFT * S, c.height * S)), fill=pal["neon"], width=3 * S)
-        d.line(((RIGHT * S, 0), (RIGHT * S, c.height * S)), fill=pal["neon"], width=3 * S)
-        segc = (159, 179, 209)
+        d.line(((LEFT * S, 0), (LEFT * S, c.height * S)), fill=pal["neon"], width=6 * S)
+        d.line(((RIGHT * S, 0), (RIGHT * S, c.height * S)), fill=pal["neon"], width=6 * S)
+        # engel gölgeleri (derinlik)
+        sh = 9 * S
+        dark = pal["wall"]
+        for x1, y1, x2, y2, rad, e, fr in c.segs:
+            d.line(((x1 * S, y1 * S + sh), (x2 * S, y2 * S + sh)), fill=dark, width=int(2 * rad * S))
+        for x, y, r, e, k in c.pegs:
+            d.ellipse(((x - r) * S, (y - r) * S + sh, (x + r) * S, (y + r) * S + sh), fill=dark)
+        segc = pal["neon"]
         for x1, y1, x2, y2, rad, e, fr in c.segs:
             d.line(((x1 * S, y1 * S), (x2 * S, y2 * S)), fill=segc, width=int(2 * rad * S))
             for x, y in ((x1, y1), (x2, y2)):
                 d.ellipse(((x - rad) * S, (y - rad) * S, (x + rad) * S, (y + rad) * S), fill=segc)
+            d.line(((x1 * S, (y1 - 2) * S), (x2 * S, (y2 - 2) * S)), fill=(255, 255, 255), width=3 * S)
         for x, y, r, e, k in c.pegs:
             if k == 1:
                 for rr, col in ((r, (255, 159, 28)), (r - 9, (255, 209, 102)), (r - 22, (255, 159, 28))):
@@ -386,6 +391,34 @@ class Race:
         cols = [hex2rgb(x) for x in win.get("colors", [win.get("c1", "#FFFFFF"), win.get("c2", "#FFD166")])]
         self.conf = Confetti(cols + [(255, 255, 255), GOLD], random.Random(o[0] * 31 + self.nframes))
         self.cam = 0.0
+        self._story()
+
+    def _story(self):
+        """Lider değişimi, son düzlük ve bitiş anlarını canlı anlatıma çevirir."""
+        sim, n = self.sim, len(self.items)
+        self.fx, self.toasts = Impact(), Toasts()
+        ft = sim["first_t"]
+        lead, cand, since, final = None, None, 0.0, False
+        for f, (px, py) in enumerate(sim["frames"]):
+            t = f / FPS
+            if t >= ft - 0.5:
+                break
+            if t < COUNTDOWN + 2.5:
+                continue
+            i = max(range(n), key=lambda j: py[j])
+            if not final and py[i] > self.course.finish_y - 1500:
+                final = self.toasts.add(t, "SON DÜZLÜK!", None, (255, 120, 90), force=True)
+                self.sound.add(t, "whoosh", 0.5)
+                continue
+            if i != cand:
+                cand, since = i, t
+            elif i != lead and t - since > 0.35:
+                if self.toasts.add(t, f"{self.items[i]['name']} ÖNDE!", self.items[i]):
+                    lead = i
+                    self.sound.add(t, "whoosh", 0.35)
+        win = sim["order"][0]
+        fr = sim["frames"][min(len(sim["frames"]) - 1, int(ft * FPS))]
+        self.fx.add(ft, fr[0][win], fr[1][win], shake=26, flash=0.7, size=700)
 
     def render(self, f):
         c, sim, n = self.course, self.sim, len(self.items)
@@ -398,7 +431,7 @@ class Race:
         if t >= COUNTDOWN:
             tb = next((i for i in rank[:3] if i in rest), None)
             target = (py[tb] - 0.42 * H) if tb is not None else (c.floor_y - 0.62 * H)
-            self.cam += (target - self.cam) * 0.12
+            self.cam += (target - self.cam) * (1 - 0.88 ** (30 / FPS))
             if tb is not None:
                 self.cam = max(self.cam, py[tb] - 0.78 * H)
             self.cam = min(max(self.cam, 0.0), c.height - H)
@@ -419,23 +452,40 @@ class Race:
         if t >= COUNTDOWN:
             g = glow_img(R)
             frame.paste(g, (int(px[rank[0]] - g.width / 2), int(py[rank[0]] - ci - g.height / 2)), g)
+        hist = history(sim["frames"], f) if t >= COUNTDOWN else []
+        for i in range(n):
+            if hist and -60 < py[i] - ci < H + 60:
+                trail(frame, [(h[0][i], h[1][i] - ci) for h in hist], R, hex2rgb(
+                    self.items[i].get("colors", [self.items[i].get("c1")])[0]))
         for i in range(n):
             y = py[i] - ci
             if -60 < y < H + 60:
                 b = ball_img(self.items[i], R)
                 frame.paste(b, (int(px[i] - b.width / 2), int(y - b.height / 2)), b)
+        self.fx.rings(frame, t, ci)
+        frame = self.fx.shake(frame, t)
+        d = ImageDraw.Draw(frame)
         frame.paste(self.head, (0, 0), self.head)
         first_t, podium_t = sim["first_t"], sim["podium_t"]
         win = sim["order"][0]
-        if COUNTDOWN <= t < podium_t:
+        if COUNTDOWN <= t < first_t:
+            # yarış ilerleme çubuğu: lider top çubuğun üstünde gider
+            x0, x1, yb = 60, 1020, 276
+            k = min(1.0, max(0.0, (py[rank[0]] - GATE_Y) / (c.finish_y - GATE_Y)))
+            d.rounded_rectangle((x0, yb - 9, x1, yb + 9), radius=9, fill=(10, 12, 26), outline=(255, 255, 255), width=2)
+            d.rounded_rectangle((x0, yb - 9, x0 + max(18, (x1 - x0) * k), yb + 9), radius=9, fill=GOLD)
+            b = ball_img(self.items[rank[0]], 24)
+            frame.paste(b, (int(x0 + (x1 - x0) * k - b.width / 2), yb - b.height // 2), b)
+            self.toasts.draw(frame, t, 800)
+        if COUNTDOWN <= t < first_t:
             rt = (finish_t[win] if t >= first_t else t) - COUNTDOWN
             leaderboard(frame, [(self.items[i], None, i in fin) for i in rank[:5]], "CANLI SIRALAMA",
-                        f"{max(0.0, rt):.1f} sn")
+                        f"{max(0.0, rt):.1f} sn", y0=316)
         draw_countdown(d, t)
         if first_t <= t < podium_t:
-            winner_banner(frame, self.items[win], f"{finish_t[win] - COUNTDOWN:.2f} sn")
+            winner_banner(frame, self.items[win], f"{finish_t[win] - COUNTDOWN:.2f} sn", age=t - first_t)
         if t >= first_t:
             self.conf.draw(d, t - first_t)
         if t >= podium_t:
-            paste_fade(frame, self.pod, (t - podium_t) / 0.3)
+            self.pod.draw(frame, t - podium_t)
         return frame

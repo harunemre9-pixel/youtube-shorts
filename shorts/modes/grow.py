@@ -7,17 +7,17 @@ import random
 from PIL import Image, ImageDraw
 
 from core import (W, H, FPS, COUNTDOWN, GOLD, GREY, Sound, ball_img, glow_img, bar_sprite, hub_sprite, header,
-                  draw_countdown, winner_banner, podium_overlay, paste_fade, Confetti, Particles, background,
-                  hex2rgb, txt, fit, panel, collide_capsule)
+                  draw_countdown, winner_banner, podium_overlay, Confetti, Particles, background, arena,
+                  hex2rgb, txt, fit, panel, collide_capsule, trail, history, Impact, Toasts, ease_back)
 
 CX, CY, A = 540, 1100, 420
 R0, WIN_R = 24.0, 185.0
 SPD = 760.0
-SUB = 6
+SUB = 3
 DT = 1.0 / (FPS * SUB)
 ARM = 150
 STAR_R = 28
-BANNER, PODIUM, MAX_RACE = 2.6, 4.8, 60.0
+BANNER, PODIUM, MAX_RACE = 2.4, 3.8, 60.0
 TARGET_MIN, TARGET_MAX = 18.0, 40.0
 
 
@@ -182,7 +182,7 @@ class Grow:
                 last = t
             self.sound.add(t, name, g, p)
         for k in range(3):
-            self.sound.add(k, "beep", 0.35)
+            self.sound.add(k * COUNTDOWN / 3, "beep", 0.35)
         self.sound.add(COUNTDOWN, "go", 0.4)
         self.sound.add(self.sim["win_t"], "whistle", 0.2)
         self.sound.add(self.sim["win_t"], "crowd", 0.6)
@@ -204,16 +204,7 @@ class Grow:
     # ------------------------------------------------------------ çizim
     def _prep(self):
         pal = self.pal
-        bg = background(pal)
-        S = 2
-        lay = Image.new("RGBA", ((2 * A + 40) * S, (2 * A + 40) * S), (0, 0, 0, 0))
-        ld = ImageDraw.Draw(lay)
-        c = (A + 20) * S
-        ld.ellipse((c - A * S, c - A * S, c + A * S, c + A * S), fill=pal["bg2"] + (255,),
-                   outline=pal["neon"] + (255,), width=8 * S)
-        lay = lay.reduce(S)
-        bg.paste(lay, (CX - A - 20, CY - A - 20), lay)
-        self.bg = bg
+        self.bg = arena(background(pal), CX, CY, A, pal)
         self.bar = bar_sprite(2 * ARM, t=18, color=pal["accent"])
         self.hub = hub_sprite(pal["accent"], r=22)
         t = self.theme
@@ -235,8 +226,34 @@ class Grow:
         prng = random.Random(3)
         for tt, x, y, label, i in self.sim["pops"]:
             if label != "2 KAT!":
+                self.parts.burst(tt, x, y, item_color(self.items[i]), prng, n=7, speed=300, life=0.45)
                 continue
-            self.parts.burst(tt, x, y, item_color(self.items[i]), prng, n=14, speed=420, life=0.6)
+            self.parts.burst(tt, x, y, item_color(self.items[i]), prng, n=26, speed=620, life=0.8)
+        self._story()
+
+    def _story(self):
+        sim, n = self.sim, len(self.items)
+        self.fx, self.toasts = Impact(), Toasts()
+        lead, near = None, False
+        doubles = [p for p in sim["pops"] if p[3] == "2 KAT!"]
+        for p in doubles:
+            self.fx.add(p[0], p[1], p[2], shake=15, flash=0.2, size=300)
+        for f, (px, py, r, star) in enumerate(sim["frames"]):
+            t = f / FPS
+            if t >= sim["win_t"] - 0.4:
+                break
+            while doubles and doubles[0][0] <= t:
+                i = doubles.pop(0)[4]
+                self.toasts.add(t, f"{self.items[i]['name']} 2'YE KATLADI!", self.items[i], force=True)
+            i = max(range(n), key=lambda j: r[j])
+            if not near and r[i] > 0.86 * WIN_R:
+                near = self.toasts.add(t, f"{self.items[i]['name']} BİTİRMEK ÜZERE!", self.items[i], (255, 120, 90))
+            elif i != lead and t > COUNTDOWN + 2.5 and r[i] > 1.03 * sorted(r)[-2]:
+                if self.toasts.add(t, f"{self.items[i]['name']} ÖNDE!", self.items[i]):
+                    lead = i
+                    self.sound.add(t, "whoosh", 0.35)
+        x, y = sim["frames"][min(len(sim["frames"]) - 1, int(sim["win_t"] * FPS))][:2]
+        self.fx.add(sim["win_t"], x[sim["win"]], y[sim["win"]], shake=26, flash=0.7, size=700)
 
     def render(self, f):
         px, py, r, star = self.sim["frames"][f]
@@ -260,6 +277,9 @@ class Grow:
         if t >= COUNTDOWN:
             g = glow_img(int(r[lead]))
             frame.paste(g, (int(px[lead] - g.width / 2), int(py[lead] - g.height / 2)), g)
+            hist = history(self.sim["frames"], f)
+            for i in sorted(range(n), key=lambda i: -r[i]):
+                trail(frame, [(h[0][i], h[1][i]) for h in hist], r[i], item_color(self.items[i]))
         for i in sorted(range(n), key=lambda i: -r[i]):
             b = ball_img(self.items[i], r[i])
             frame.paste(b, (int(px[i] - b.width / 2), int(py[i] - b.height / 2)), b)
@@ -268,12 +288,16 @@ class Grow:
             dt = t - tt
             if 0 <= dt < 0.6:
                 big = label == "2 KAT!"
-                txt(d, (x, y - 70 * dt), label, 52 if big else 34, fill=GOLD if big else (255, 255, 255), stroke=4)
+                txt(d, (x, y - 70 * dt), label, (92 if big else 40) * ease_back(0.4 + dt * 4),
+                    fill=GOLD if big else (255, 255, 255), stroke=6 if big else 4)
+        self.fx.rings(frame, t)
+        frame = self.fx.shake(frame, t)
+        d = ImageDraw.Draw(frame)
         frame.paste(self.head, (0, 0), self.head)
 
         # boyut çubukları
         win_t, podium_t = self.sim["win_t"], self.sim["podium_t"]
-        if t < podium_t:
+        if t < win_t:
             rows = sorted(range(n), key=lambda i: -r[i])
             p = panel(W - 48, len(rows) * 58 + 24)
             frame.paste(p, (24, 300), p)
@@ -289,12 +313,14 @@ class Grow:
                 d.rounded_rectangle((x0, yy - 13, x0 + max(26, (x1 - x0) * pct), yy + 13), radius=13,
                                     fill=item_color(self.items[i]), outline=(255, 255, 255), width=2)
                 txt(d, (1030, yy), f"%{pct * 100:.0f}", 30, fill=GOLD if k == 0 else GREY, anchor="rm", stroke=3)
+            if t >= COUNTDOWN:
+                self.toasts.draw(frame, t, 1600)
         draw_countdown(d, t, y=CY)
         win = self.sim["win"]
         if win_t <= t < podium_t:
-            winner_banner(frame, self.items[win], "Hedef boyuta ilk ulaştı!")
+            winner_banner(frame, self.items[win], "Hedef boyuta ilk ulaştı!", age=t - win_t)
         if t >= win_t:
             self.conf.draw(d, t - win_t)
         if t >= podium_t:
-            paste_fade(frame, self.pod, (t - podium_t) / 0.3)
+            self.pod.draw(frame, t - podium_t)
         return frame

@@ -6,18 +6,18 @@ import random
 from PIL import Image, ImageDraw
 
 from core import (W, H, FPS, COUNTDOWN, GOLD, GREY, Sound, ball_img, bar_sprite, hub_sprite, header,
-                  draw_countdown, winner_banner, podium_overlay, paste_fade, Confetti, Particles, background,
-                  hex2rgb, txt, fit, panel, collide_capsule)
+                  draw_countdown, winner_banner, podium_overlay, Confetti, Particles, background, arena,
+                  hex2rgb, txt, fit, panel, collide_capsule, Impact, Toasts, ease_back)
 
 CX, CY, A = 540, 1110, 420
-BR = 15
+BR = 17
 SPD = 560.0
-SUB = 3
+SUB = 2
 DT = 1.0 / (FPS * SUB)
-CAP = 200          # arenadaki toplam top sınırı
-CELL = 34
+CAP = 130          # arenadaki toplam top sınırı
+CELL = 36
 ARM = 120
-BANNER, PODIUM = 2.6, 4.8
+BANNER, PODIUM = 2.4, 3.8
 SAFE = 4.0          # ilk saniyelerde rakipler birbirini patlatmaz
 
 
@@ -85,9 +85,12 @@ class Multiply:
                                 if vn > 0:
                                     ux -= 2 * vn * nx
                                     uy -= 2 * vn * ny
+                                    if vn < 0.45 * SPD:      # duvara yığılmasın: içeri doğru it
+                                        ux -= (0.45 * SPD - vn) * nx
+                                        uy -= (0.45 * SPD - vn) * ny
                                     tot = len(balls) + len(new)
                                     behind = counts[b[4]] < counts[1 - b[4]]
-                                    if t >= b[5] and (tot < CAP or (behind and tot < CAP + 60)):
+                                    if t >= b[5] and (tot < CAP or (behind and tot < CAP + 30)):
                                         ang = math.radians(rng.uniform(18, 32))
                                         ca, sa = math.cos(ang), math.sin(ang)
                                         nvx, nvy = ux * ca - uy * sa, ux * sa + uy * ca
@@ -183,7 +186,7 @@ class Multiply:
         for t, name, g, p in events:
             self.sound.add(t, name, g, p)
         for k in range(3):
-            self.sound.add(k, "beep", 0.35)
+            self.sound.add(k * COUNTDOWN / 3, "beep", 0.35)
         self.sound.add(COUNTDOWN, "go", 0.4)
         self.sound.add(self.sim["podium_t"], "fanfare", 0.25)
         self._prep()
@@ -198,20 +201,11 @@ class Multiply:
     # ------------------------------------------------------------ çizim
     def _prep(self):
         pal = self.pal
-        bg = background(pal)
-        S = 2
-        lay = Image.new("RGBA", ((2 * A + 40) * S, (2 * A + 40) * S), (0, 0, 0, 0))
-        ld = ImageDraw.Draw(lay)
-        c = (A + 20) * S
-        ld.ellipse((c - A * S, c - A * S, c + A * S, c + A * S), fill=pal["bg2"] + (255,),
-                   outline=pal["neon"] + (255,), width=8 * S)
-        lay = lay.reduce(S)
-        bg.paste(lay, (CX - A - 20, CY - A - 20), lay)
-        self.bg = bg
+        self.bg = arena(background(pal), CX, CY, A, pal)
         self.bar = bar_sprite(2 * ARM, t=16, color=pal["accent"])
         self.hub = hub_sprite(pal["accent"], r=16)
         a, b = self.items
-        self.head = header(f"{a['name'].upper()} vs {b['name'].upper()}", "Her duvara çarpışta 2'ye katlanır!")
+        self.head = header(f"{a['name']} vs {b['name']}", "Her duvara çarpışta 2'ye katlanır!")
         w = self.sim["win"]
         self.pod = podium_overlay([(self.items[i], f"{self.final[i]} top") for i in (w, 1 - w)],
                                   "Sen hangisini tutuyorsun?", title="SONUÇ")
@@ -220,6 +214,29 @@ class Multiply:
         prng = random.Random(1)
         for t, x, y in self.sim["bursts"]:
             self.parts.burst(t, x, y, (255, 240, 200), prng, n=6, speed=260, life=0.4)
+        self._story()
+
+    def _story(self):
+        sim = self.sim
+        self.fx, self.toasts = Impact(), Toasts()
+        lead, last10 = None, False
+        for f, (c0, c1) in enumerate(sim["counts"]):
+            t = f / FPS
+            if t >= sim["win_t"] - 0.4:
+                break
+            if not last10 and t - COUNTDOWN >= self.dur - 10:
+                last10 = self.toasts.add(t, "SON 10 SANİYE!", None, (255, 120, 90), force=True)
+                self.sound.add(t, "whoosh", 0.5)
+            k = 0 if c0 > c1 * 1.15 else 1 if c1 > c0 * 1.15 else None
+            if t > COUNTDOWN + SAFE and k is not None and k != lead:
+                if self.toasts.add(t, f"{self.items[k]['name']} ÖNE GEÇTİ!", self.items[k]):
+                    lead = k
+                    self.sound.add(t, "whoosh", 0.35)
+        for rt, team in sim["revive"]:
+            self.fx.add(rt, CX, CY, item_color(self.items[team]), shake=16, flash=0.2, size=380)
+        for s in range(5):
+            self.sound.add(COUNTDOWN + self.dur - 5 + s, "beep", 0.3)
+        self.fx.add(sim["win_t"], shake=26, flash=0.7)
 
     def render(self, f):
         t = f / FPS
@@ -232,10 +249,17 @@ class Multiply:
         frame.paste(rot, (int(CX - rot.width / 2), int(CY - rot.height / 2)), rot)
         frame.paste(self.hub, (int(CX - self.hub.width / 2), int(CY - self.hub.height / 2)), self.hub)
         sprites = [ball_img(self.items[0], BR), ball_img(self.items[1], BR)]
+        dd = ImageDraw.Draw(frame, "RGBA")
+        cols = [item_color(it) + (95,) for it in self.items]
+        for x, y, team in self.sim["frames"][f]:      # renkli hale: takımlar uzaktan ayırt edilsin
+            dd.ellipse((x - BR - 7, y - BR - 7, x + BR + 7, y + BR + 7), fill=cols[team])
         for x, y, team in self.sim["frames"][f]:
             s = sprites[team]
             frame.paste(s, (int(x - s.width / 2), int(y - s.height / 2)), s)
         self.parts.draw(d, t)
+        self.fx.rings(frame, t)
+        frame = self.fx.shake(frame, t)
+        d = ImageDraw.Draw(frame)
         frame.paste(self.head, (0, 0), self.head)
 
         # skor tabelası
@@ -247,7 +271,7 @@ class Multiply:
             bi = ball_img(it, 52)
             frame.paste(bi, (int(x - bi.width / 2), 330), bi)
             txt(d, (x, 470), it["name"], fit(it["name"], 300, 34), stroke=3)
-            txt(d, (x if k == 0 else x, 535), str(cnt), 64, fill=GOLD, stroke=5)
+            txt(d, (x, 535), str(cnt), 92 if cnt == max(c0, c1) else 70, fill=GOLD, stroke=6)
         tot = max(1, c0 + c1)
         x0, x1, yb = 330, 750, 420
         d.rounded_rectangle((x0, yb - 16, x1, yb + 16), radius=16, fill=item_color(self.items[1]))
@@ -259,6 +283,10 @@ class Multiply:
             left = max(0.0, self.dur - (t - COUNTDOWN))
             txt(d, (540, 500), f"Kalan: {left:.0f} sn" if left > 0 else "UZATMA!", 36,
                 fill=GREY if left > 0 else (255, 120, 90), stroke=3)
+            if 0 < left <= 5:
+                fr = math.ceil(left) - left
+                txt(d, (CX, CY), str(math.ceil(left)), 300 * ease_back(0.5 + fr * 2.5), fill=(255, 120, 90), stroke=11)
+            self.toasts.draw(frame, t, 1610)
         for rt0, team in self.sim["revive"]:
             if 0 <= t - rt0 < 1.2:
                 txt(d, (CX, CY - 120), f"SON ŞANS: {self.items[team]['name']}!", 48, fill=(255, 120, 90), stroke=5)
@@ -266,9 +294,9 @@ class Multiply:
         w = self.sim["win"]
         podium_t = self.sim["podium_t"]
         if win_t <= t < podium_t:
-            winner_banner(frame, self.items[w], f"{self.final[w]} - {self.final[1 - w]}")
+            winner_banner(frame, self.items[w], f"{self.final[w]} - {self.final[1 - w]}", age=t - win_t)
         if t >= win_t:
             self.conf.draw(d, t - win_t)
         if t >= podium_t:
-            paste_fade(frame, self.pod, (t - podium_t) / 0.3)
+            self.pod.draw(frame, t - podium_t)
         return frame

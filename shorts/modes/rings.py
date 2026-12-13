@@ -7,18 +7,19 @@ import random
 from PIL import Image, ImageDraw
 
 from core import (W, H, FPS, COUNTDOWN, GOLD, Sound, ball_img, glow_img, header, draw_countdown, leaderboard,
-                  winner_banner, podium_overlay, paste_fade, Confetti, Particles, background, hex2rgb)
+                  winner_banner, podium_overlay, Confetti, Particles, background, hex2rgb, trail, history,
+                  Impact, Toasts)
 
 CX, CY = 540, 1060
-BR = 17
+BR = 20
 G = 900.0
-SUB = 6
+SUB = 4
 DT = 1.0 / (FPS * SUB)
-RMIN, RMAX = 110, 470
-TH = 5
+RMIN, RMAX = 135, 470
+TH = 6
 VMAX = 1500.0
 MIN_SPD = 520.0
-BANNER, PODIUM, MAX_RACE = 2.6, 4.8, 70.0
+BANNER, PODIUM, MAX_RACE = 2.4, 3.8, 70.0
 TARGET_MIN, TARGET_MAX = 20.0, 42.0
 PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 
@@ -39,7 +40,7 @@ class Rings:
         self.theme, self.rng, self.pal = theme, rng, pal
         items = list(theme["items"])
         rng.shuffle(items)
-        self.items = items[:rng.randint(10, 14)]
+        self.items = items[:rng.randint(8, 11)]
 
     # ------------------------------------------------------------ fizik
     def _build(self, rng, k, gap_px):
@@ -56,7 +57,11 @@ class Rings:
     def _sim(self, rings, rng):
         n = len(self.items)
         px, py, vx, vy = [], [], [], []
+        tries = 0
         while len(px) < n:
+            tries += 1
+            if tries > 3000:          # sıkıştıysa baştan diz (sonsuz döngü olmasın)
+                px, py, vx, vy, tries = [], [], [], [], 0
             a, d = rng.uniform(0, 2 * math.pi), rng.uniform(0, RMIN - BR - 14)
             x, y = CX + d * math.cos(a), CY + d * math.sin(a)
             if all((x - a2) ** 2 + (y - b2) ** 2 > (2 * BR + 2) ** 2 for a2, b2 in zip(px, py)):
@@ -212,7 +217,7 @@ class Rings:
             if best is None or score < best[0]:
                 best = (score, rings, sim)
             if race < TARGET_MIN:
-                k, gap = min(10, k + 1), max(56.0, gap - 8)
+                gap = max(54.0, gap - 8)
             elif race > TARGET_MAX:
                 k, gap = max(5, k - 1), gap + 10
             else:
@@ -224,7 +229,7 @@ class Rings:
         for t, name, g, p in self.sim["events"]:
             self.sound.add(t, name, g, p)
         for k in range(3):
-            self.sound.add(k, "beep", 0.35)
+            self.sound.add(k * COUNTDOWN / 3, "beep", 0.35)
         self.sound.add(COUNTDOWN, "go", 0.4)
         self.sound.add(self.sim["first_t"], "crowd", 0.6)
         self.sound.add(self.sim["podium_t"], "fanfare", 0.25)
@@ -257,6 +262,19 @@ class Rings:
                 self.parts.burst(bt, CX + rg["R"] * math.cos(a), CY + rg["R"] * math.sin(a), rg["col"], prng,
                                  n=3, speed=380, life=0.9)
 
+        # canlı anlatım + kırılma efektleri
+        self.fx, self.toasts = Impact(), Toasts(gap=1.2)
+        left = len(self.rings)
+        for bt, i, k in sorted((b[0], b[1], k) for k, b in enumerate(self.sim["broke"]) if b):
+            left -= 1
+            self.fx.add(bt, CX, CY, self.rings[k]["col"], shake=14, flash=0.25, size=self.rings[k]["R"] + 130)
+            if left == 1:
+                self.toasts.add(bt, "SON ÇEMBER!", None, (255, 120, 90), force=True)
+                self.sound.add(bt, "whoosh", 0.5)
+            elif left:
+                self.toasts.add(bt, f"{self.items[i]['name']} KIRDI!", self.items[i])
+        self.fx.add(self.sim["first_t"], shake=26, flash=0.6)
+
     def render(self, f):
         px, py, alive = self.sim["frames"][f]
         t = f / FPS
@@ -265,6 +283,7 @@ class Rings:
         S, half = 2, 500
         layer = Image.new("RGBA", (2 * half * S, 2 * half * S), (0, 0, 0, 0))
         ld = ImageDraw.Draw(layer)
+        gd = ImageDraw.Draw(frame, "RGBA")
         for k, rg in enumerate(self.rings):
             if not alive[k]:
                 continue
@@ -274,6 +293,9 @@ class Rings:
             st = math.degrees(gc + rg["gw"])
             en = math.degrees(gc - rg["gw"]) + 360
             ld.arc((c - R, c - R, c + R, c + R), st, en, fill=rg["col"] + (255,), width=2 * TH * S)
+            for g, al in ((9, 34), (4, 60)):      # neon hale
+                q = rg["R"] + g
+                gd.arc((CX - q, CY - q, CX + q, CY + q), st, en, fill=rg["col"] + (al,), width=2 * (TH + g) - 2 * TH + 12)
         layer = layer.reduce(S)
         frame.paste(layer, (CX - half, CY - half), layer)
         d = ImageDraw.Draw(frame)
@@ -286,21 +308,29 @@ class Rings:
         if t >= COUNTDOWN:
             g = glow_img(BR)
             frame.paste(g, (int(px[rank[0]] - g.width / 2), int(py[rank[0]] - g.height / 2)), g)
+            hist = history(self.sim["frames"], f)
+            for i in range(n):
+                if -40 < py[i] < H + 40:
+                    trail(frame, [(h[0][i], h[1][i]) for h in hist], BR, item_color(self.items[i]))
         for i in range(n):
             if -40 < py[i] < H + 40:
                 b = ball_img(self.items[i], BR)
                 frame.paste(b, (int(px[i] - b.width / 2), int(py[i] - b.height / 2)), b)
+        self.fx.rings(frame, t)
+        frame = self.fx.shake(frame, t)
+        d = ImageDraw.Draw(frame)
         frame.paste(self.head, (0, 0), self.head)
         first_t, podium_t = self.sim["first_t"], self.sim["podium_t"]
-        if COUNTDOWN <= t < podium_t:
-            leaderboard(frame, [(self.items[i], None, i in out) for i in rank[:5]], "EN DIŞTAKİLER",
+        if COUNTDOWN <= t < first_t:
+            leaderboard(frame, [(self.items[i], None, i in out) for i in rank[:3]], "EN DIŞTAKİLER",
                         f"Çember {sum(alive)}")
+            self.toasts.draw(frame, t, 1640)
         draw_countdown(d, t, y=CY)
         win = self.sim["order"][0]
         if first_t <= t < podium_t:
-            winner_banner(frame, self.items[win], f"{esc_t[win] - COUNTDOWN:.2f} sn")
+            winner_banner(frame, self.items[win], f"{esc_t[win] - COUNTDOWN:.2f} sn", age=t - first_t)
         if t >= first_t:
             self.conf.draw(d, t - first_t)
         if t >= podium_t:
-            paste_fade(frame, self.pod, (t - podium_t) / 0.3)
+            self.pod.draw(frame, t - podium_t)
         return frame
