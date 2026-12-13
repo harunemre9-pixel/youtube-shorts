@@ -78,5 +78,10 @@
   "mode": "rings",
   "theme": "superlig",
   "seed": 228199
+ },
+ {
+  "mode": "race",
+  "theme": "ulkeler",
+  "seed": 151933
  }
 ]
