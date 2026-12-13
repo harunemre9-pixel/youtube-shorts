@@ -334,7 +334,12 @@
   "m:24 × 6 ÷ 4",
   "m:21 × 7 ÷ 3",
   "m:15% of 140",
-  "m:4/5 of 80"
+  "m:4/5 of 80",
+  "s00:Iceland",
+  "s00:Algeria",
+  "s01:Algeria",
+  "s11:Turkey",
+  "s10:Pakistan"
  ],
  "runs": [
   {
@@ -414,6 +419,12 @@
    "topic": "math",
    "seed": 177294,
    "time": "2026-12-13 16:01"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 205961,
+   "time": "2026-12-13 23:53"
   }
  ]
 }
