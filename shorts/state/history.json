@@ -83,5 +83,10 @@
   "mode": "race",
   "theme": "ulkeler",
   "seed": 151933
+ },
+ {
+  "mode": "rings",
+  "theme": "yildizlar",
+  "seed": 94377
  }
 ]
