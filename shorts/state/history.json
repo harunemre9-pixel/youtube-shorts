@@ -88,5 +88,10 @@
   "mode": "rings",
   "theme": "yildizlar",
   "seed": 94377
+ },
+ {
+  "mode": "race",
+  "theme": "memeler",
+  "seed": 844479
  }
 ]
