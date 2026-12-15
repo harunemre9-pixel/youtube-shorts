@@ -103,5 +103,10 @@
   "mode": "rings",
   "theme": "ulkeler",
   "seed": 91297
+ },
+ {
+  "mode": "multiply",
+  "theme": "oyunlar",
+  "seed": 752966
  }
 ]
