@@ -98,5 +98,10 @@
   "mode": "grow",
   "theme": "ulkeler",
   "seed": 334933
+ },
+ {
+  "mode": "rings",
+  "theme": "ulkeler",
+  "seed": 91297
  }
 ]
