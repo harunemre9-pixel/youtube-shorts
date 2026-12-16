@@ -108,5 +108,10 @@
   "mode": "multiply",
   "theme": "oyunlar",
   "seed": 752966
+ },
+ {
+  "mode": "multiply",
+  "theme": "burclar",
+  "seed": 192140
  }
 ]
