@@ -1,10 +1,5 @@
 {
  "keys": [
-  "s10:France",
-  "c:Gabon",
-  "s00:Kazakhstan",
-  "c:Armenia",
-  "c:Brazil",
   "s01:Ethiopia",
   "c:United Arab Emirates",
   "c:Kazakhstan",
@@ -399,7 +394,12 @@
   "e:r4b13c3",
   "m:24 × 6 ÷ 2",
   "e:g10r3h7",
-  "x:12 × ? + 25 = 97"
+  "x:12 × ? + 25 = 97",
+  "s10:Switzerland",
+  "c:Italy",
+  "c:Finland",
+  "s00:Greece",
+  "c:Switzerland"
  ],
  "runs": [
   {
@@ -503,6 +503,12 @@
    "topic": "math",
    "seed": 352021,
    "time": "2026-12-15 16:37"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 379494,
+   "time": "2026-12-16 00:06"
   }
  ]
 }
