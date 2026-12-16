@@ -113,5 +113,10 @@
   "mode": "multiply",
   "theme": "burclar",
   "seed": 192140
+ },
+ {
+  "mode": "rings",
+  "theme": "oyunlar",
+  "seed": 354018
  }
 ]
