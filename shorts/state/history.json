@@ -123,5 +123,10 @@
   "mode": "grow",
   "theme": "superlig",
   "seed": 276493
+ },
+ {
+  "mode": "rings",
+  "theme": "superlig",
+  "seed": 225333
  }
 ]
