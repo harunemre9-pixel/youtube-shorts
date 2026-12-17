@@ -118,5 +118,10 @@
   "mode": "rings",
   "theme": "oyunlar",
   "seed": 354018
+ },
+ {
+  "mode": "grow",
+  "theme": "superlig",
+  "seed": 276493
  }
 ]
