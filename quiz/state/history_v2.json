@@ -1,10 +1,5 @@
 {
  "keys": [
-  "c:Senegal",
-  "s01:Argentina",
-  "s10:Portugal",
-  "c:Myanmar",
-  "c:Yemen",
   "c:Estonia",
   "s11:Algeria",
   "c:Sierra Leone",
@@ -399,7 +394,12 @@
   "e:h12c4r11",
   "x:14 × ? + 4 = 200",
   "s:1, 2, 4, 7",
-  "m:15% of 40"
+  "m:15% of 40",
+  "c:Sweden",
+  "s01:Ethiopia",
+  "c:Austria",
+  "s01:Bangladesh",
+  "c:Australia"
  ],
  "runs": [
   {
@@ -527,6 +527,12 @@
    "topic": "math",
    "seed": 521417,
    "time": "2026-12-17 15:45"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 549958,
+   "time": "2026-12-17 23:26"
   }
  ]
 }
