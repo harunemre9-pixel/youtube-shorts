@@ -133,5 +133,10 @@
   "mode": "grow",
   "theme": "burclar",
   "seed": 776190
+ },
+ {
+  "mode": "grow",
+  "theme": "yildizlar",
+  "seed": 621813
  }
 ]
