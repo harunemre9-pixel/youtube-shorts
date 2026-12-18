@@ -128,5 +128,10 @@
   "mode": "rings",
   "theme": "superlig",
   "seed": 225333
+ },
+ {
+  "mode": "grow",
+  "theme": "burclar",
+  "seed": 776190
  }
 ]
