@@ -1,10 +1,5 @@
 {
  "keys": [
-  "c:Turkey",
-  "s00:Ireland",
-  "s01:Philippines",
-  "c:Jamaica",
-  "c:Fiji",
   "s11:Colombia",
   "c:Canada",
   "s00:Argentina",
@@ -399,7 +394,12 @@
   "s:4, 8, 13, 19",
   "m:24 × 3 ÷ 3",
   "m:12% of 225",
-  "m:25 × 25 – 25"
+  "m:25 × 25 – 25",
+  "s11:Iran",
+  "s00:Norway",
+  "c:Uruguay",
+  "s11:Algeria",
+  "c:Estonia"
  ],
  "runs": [
   {
@@ -551,6 +551,12 @@
    "topic": "math",
    "seed": 693802,
    "time": "2026-12-19 15:35"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 722380,
+   "time": "2026-12-19 23:20"
   }
  ]
 }
