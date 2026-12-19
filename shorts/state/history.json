@@ -138,5 +138,10 @@
   "mode": "grow",
   "theme": "yildizlar",
   "seed": 621813
+ },
+ {
+  "mode": "race",
+  "theme": "ulkeler",
+  "seed": 743795
  }
 ]
