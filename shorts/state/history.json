@@ -148,5 +148,10 @@
   "mode": "grow",
   "theme": "oyunlar",
   "seed": 920294
+ },
+ {
+  "mode": "multiply",
+  "theme": "yildizlar",
+  "seed": 49332
  }
 ]
