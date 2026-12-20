@@ -153,5 +153,10 @@
   "mode": "multiply",
   "theme": "yildizlar",
   "seed": 49332
+ },
+ {
+  "mode": "rings",
+  "theme": "yildizlar",
+  "seed": 420462
  }
 ]
