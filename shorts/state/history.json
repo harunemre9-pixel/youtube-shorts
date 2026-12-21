@@ -163,5 +163,11 @@
   "mode": "race",
   "theme": "superlig",
   "seed": 511493
+ },
+ {
+  "mode": "escape",
+  "theme": "memeler",
+  "seed": 530826,
+  "track": "can_can"
  }
 ]
