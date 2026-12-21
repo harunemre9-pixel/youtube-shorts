@@ -635,7 +635,9 @@ class Sound:
     def add(self, t, name, gain=1.0, pitch=1.0):
         self.ev.append((t, name, gain, round(pitch, 2)))
 
-    def render(self, total, path, rng, music_from=COUNTDOWN):
+    def render(self, total, path, rng, music_from=COUNTDOWN, clear=None, music=None):
+        """clear: kare başına 0..1 dizisi (FPS hızında). 0 = müzik boğuk (lowpass), 1 = net.
+        music: hazır müzik dosyası; verilmezse telifsiz müzik kodla üretilir."""
         n = int((total + 1) * SR)
         a = np.zeros(n, np.float32)
         cache = {}
@@ -652,6 +654,8 @@ class Sound:
             if key not in cache:
                 cache[key] = SOUNDS[name](p).astype(np.float32)
             add(cache[key], t, g)
+        if clear is not None:             # efektler net kalsın, sadece müzik boğulsun
+            sfx, a = a, np.zeros(n, np.float32)
 
         # kendi ürettiğimiz arka plan müziği (telifsiz): davul + bas
         bpm = rng.choice([118, 124, 128, 132, 140])
@@ -663,7 +667,11 @@ class Sound:
         snare = _mix((_noise(0.18, 22, lo=2, seed=4), 0.7), (_tone(190, 0.12, 30), 0.3))
         bass_cache = {}
         lead = [0, 7, 12, 7, 15, 12, 7, 3]
-        tb, k = music_from, 0
+        if music is not None:
+            x = load_music(music)[: int((total - music_from) * SR)]
+            x[-int(1.5 * SR):] *= np.linspace(1, 0, min(len(x), int(1.5 * SR)), dtype=np.float32)
+            add(x, music_from, 1.0)
+        tb, k = (total if music is not None else music_from), 0       # dosya varsa üretilen müziği atla
         while tb < total - 0.2:
             fade = min(1.0, (total - tb) / 1.5)
             add(kick, tb, 0.30 * fade)
@@ -689,6 +697,13 @@ class Sound:
             tb += beat
             k += 1
 
+        if clear is not None:
+            m = a
+            for _ in range(3):            # 3 kat kutu filtre ≈ 600 Hz lowpass: "duvarın arkasından" ses
+                m = np.convolve(m, np.ones(32, np.float32) / 32, "same")
+            w = np.interp(np.arange(n) / SR, np.arange(len(clear)) / FPS, clear).astype(np.float32)
+            a = m * 1.6 * (1 - w) + a * w + sfx
+
         a = np.tanh(a * 1.3) * 0.85
         with wave.open(path, "wb") as w:
             w.setnchannels(1)
@@ -699,6 +714,14 @@ class Sound:
 
 # ---------------------------------------------------------------- kodlayıcı
 FFMPEG = imageio_ffmpeg.get_ffmpeg_exe()
+
+
+def load_music(path, rms=0.11):
+    """Müzik dosyasını mono float dizisine çevirir, ses seviyesini eşitler."""
+    raw = subprocess.run([FFMPEG, "-loglevel", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(SR), "-"],
+                         capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, np.float32).copy()
+    return x * (rms / max(1e-4, float(np.sqrt(np.mean(x ** 2)))))
 
 
 class Encoder:

@@ -7,7 +7,8 @@
     python make_video.py --mode grow --theme memeler
     python make_video.py --mode rings --preview   # video yerine birkaç örnek kare (PNG)
 
-Türler:  race (top yarışı), rings (çemberden kaç), grow (büyüme savaşı), multiply (çoğalma savaşı)
+Türler:  race (top yarışı), rings (çemberden kaç), grow (büyüme savaşı), multiply (çoğalma savaşı),
+         escape (tek top kaçış: top içerideyken müzik boğuk, kaçınca açılır)
 Temalar: themes/ klasöründeki her .json dosyası (superlig, oyunlar, memeler, yildizlar, ulkeler, burclar)
 """
 import argparse
@@ -25,8 +26,9 @@ from modes.race import Race                                 # noqa: E402
 from modes.rings import Rings                               # noqa: E402
 from modes.grow import Grow                                 # noqa: E402
 from modes.multiply import Multiply                         # noqa: E402
+from modes.escape import Escape                             # noqa: E402
 
-MODES = {"race": Race, "rings": Rings, "grow": Grow, "multiply": Multiply}
+MODES = {"race": Race, "rings": Rings, "grow": Grow, "multiply": Multiply, "escape": Escape}
 
 THEME_NAMES = {"superlig": "Süper Lig", "oyunlar": "Oyunlar", "memeler": "Memeler",
                "yildizlar": "Yıldızlar", "ulkeler": "Ülkeler", "burclar": "Burçlar"}
@@ -41,6 +43,8 @@ TITLES = {
              "En büyük kim olacak? {name} 📈", "Altın 2X'i kapan 2 KATINA çıkıyor! {name} 🤯"],
     "multiply": ["{a} vs {b}! Her çarpışta 2'ye katlanıyor 💥", "{a} {a_mi} {b} {b_mi}? Çoğalma Savaşı 💥",
                  "{a} vs {b}: Kim daha çok çoğalacak? 😱", "{a} {a_mi} {b} {b_mi}? Son 10 saniyeye dikkat! ⏰"],
+    "escape": ["{song} ama top dışarı çıkınca açılıyor 🎧", "Top kaçınca {song} netleşiyor 🎧",
+               "{song} 🎧 Top dışarıdayken dinle", "2000 çember ve {song} 🎧 Kulaklıkla izle"],
 }
 
 RULES = {
@@ -51,6 +55,8 @@ RULES = {
             "Hedef boyuta ilk ulaşan kazanır.",
     "multiply": "Her top duvara çarpınca ikiye bölünüyor, rakip toplar çarpışınca ikisi de patlıyor. "
                 "Süre bitince en çok topu olan kazanır.",
+    "escape": "Tek top ortadaki dairenin içinde sekiyor, dışarıda 2000 dönen çember var. Top dairenin "
+              "içindeyken müzik boğuk çalıyor, dışarı çıktığı an müzik açılıyor. Kulaklıkla izle!",
 }
 
 
@@ -72,8 +78,21 @@ def load_themes():
     return out
 
 
+SERIES = ("escape", 15)     # bu türden bu kadar video çıkana kadar her seferinde o tür seçilir
+SERIES_PATH = os.path.join(HERE, "state", "series.json")   # sayaç ayrı: geçmiş son 50 videoyu tutuyor
+
+
+def series_done():
+    if not os.path.exists(SERIES_PATH):
+        return 0
+    with open(SERIES_PATH, encoding="utf-8") as fh:
+        return json.load(fh).get(SERIES[0], 0)
+
+
 def pick(rng, themes, mode, theme, history):
     """Son videolarla aynı tür+tema tekrarlanmasın."""
+    if not mode and series_done() < SERIES[1]:
+        mode = SERIES[0]
     recent = {(h["mode"], h["theme"]) for h in history[-6:]}
     last_mode = history[-1]["mode"] if history else None
     for _ in range(50):
@@ -96,6 +115,8 @@ def make_one(args, themes, history, log=print):
     log(f"Tohum {seed}  |  tür: {MODES[mode_key].label}  |  tema: {theme['name']}")
     t0 = time.time()
     m = MODES[mode_key](theme, rng, pal)
+    if hasattr(m, "pick_track"):
+        m.pick_track(history)
     m.simulate(log)
     log(f"Simülasyon bitti ({time.time() - t0:.0f} sn), video süresi {m.end_t:.1f} sn")
     for k, (name, sub) in enumerate(m.result()):
@@ -123,7 +144,7 @@ def make_one(args, themes, history, log=print):
         if f % 300 == 0:
             log(f"  kare {f}/{m.nframes} ({time.time() - t1:.0f} sn)")
     enc.close()
-    m.sound.render(m.end_t, wav, rng)
+    m.sound.render(m.end_t, wav, rng, **getattr(m, "audio", {}))
     mux(vtmp, wav, base + ".mp4")
     os.remove(vtmp)
     os.remove(wav)
@@ -131,7 +152,8 @@ def make_one(args, themes, history, log=print):
     names = [it["name"] for it in m.items]
     fmt = dict(name=theme["name"], question=theme["question"], cta=theme["cta"],
                a=names[0], b=names[1] if len(names) > 1 else "",
-               a_mi=soru_eki(names[0]), b_mi=soru_eki(names[-1 if len(names) < 2 else 1]))
+               a_mi=soru_eki(names[0]), b_mi=soru_eki(names[-1 if len(names) < 2 else 1]),
+               song=getattr(m, "song", "Bu şarkı"))
     title = rng.choice(TITLES[mode_key]).format(**fmt)
     if len(title) > 90:
         title = title[:90]
@@ -140,14 +162,20 @@ def make_one(args, themes, history, log=print):
             "Bu video bilgisayar simülasyonuyla üretilmiştir; sonuçlar tamamen rastgeledir. "
             "Adı geçen kişi, kulüp veya markalarla hiçbir bağlantısı yoktur.\n\n"
             f"{theme.get('hashtags', '')} #simülasyon #shorts")
+    desc = getattr(m, "description", desc)
     meta = dict(title=title, description=desc,
-                tags=theme.get("tags", []) + ["simülasyon", "top yarışı", "satisfying", "shorts"],
+                tags=getattr(m, "tags", None) or theme.get("tags", []) + ["simülasyon", "top yarışı", "satisfying", "shorts"],
                 mode=mode_key, theme=theme_key, seed=seed, duration=round(m.end_t, 2),
                 result=[{"rank": k + 1, "name": n, "score": s} for k, (n, s) in enumerate(m.result())],
                 file=os.path.basename(base + ".mp4"))
     with open(base + ".json", "w", encoding="utf-8") as fh:
         json.dump(meta, fh, ensure_ascii=False, indent=2)
-    history.append(dict(mode=mode_key, theme=theme_key, seed=seed))
+    history.append(dict(mode=mode_key, theme=theme_key, seed=seed, track=getattr(m, "track_key", None)))
+    if mode_key == SERIES[0]:
+        n = series_done() + 1         # dosya "w" ile açılınca boşalır; önce oku
+        os.makedirs(os.path.dirname(SERIES_PATH), exist_ok=True)
+        with open(SERIES_PATH, "w", encoding="utf-8") as fh:
+            json.dump({SERIES[0]: n}, fh)
     log(f"Bitti ({time.time() - t0:.0f} sn): {base}.mp4")
     log(f"Başlık: {title}")
     return base + ".mp4"
