@@ -1,10 +1,5 @@
 {
  "keys": [
-  "s10:Nigeria",
-  "s01:Kazakhstan",
-  "s11:Italy",
-  "s01:Netherlands",
-  "s10:South Africa",
   "s10:Iran",
   "s00:Egypt",
   "s10:Mexico",
@@ -399,7 +394,12 @@
   "s:2, 2, 4, 6, 10",
   "e:r13b10c7",
   "e:b8g13a2",
-  "x:11 × ? + 12 = 155"
+  "x:11 × ? + 12 = 155",
+  "s00:Iceland",
+  "s01:China",
+  "s10:South Korea",
+  "s01:Thailand",
+  "s01:Poland"
  ],
  "runs": [
   {
@@ -575,6 +575,12 @@
    "topic": "math",
    "seed": 867496,
    "time": "2026-12-21 15:49"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 895583,
+   "time": "2026-12-21 23:27"
   }
  ]
 }
