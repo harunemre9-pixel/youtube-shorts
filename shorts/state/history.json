@@ -158,5 +158,10 @@
   "mode": "rings",
   "theme": "yildizlar",
   "seed": 420462
+ },
+ {
+  "mode": "race",
+  "theme": "superlig",
+  "seed": 511493
  }
 ]
