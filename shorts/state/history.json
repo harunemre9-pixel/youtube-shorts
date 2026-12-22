@@ -175,5 +175,11 @@
   "theme": "superlig",
   "seed": 659001,
   "track": "minute_waltz"
+ },
+ {
+  "mode": "escape",
+  "theme": "yildizlar",
+  "seed": 956210,
+  "track": "farewell_waltz"
  }
 ]
