@@ -181,5 +181,11 @@
   "theme": "yildizlar",
   "seed": 956210,
   "track": "farewell_waltz"
+ },
+ {
+  "mode": "escape",
+  "theme": "burclar",
+  "seed": 771310,
+  "track": "gymnopedie"
  }
 ]
