@@ -1,10 +1,5 @@
 {
  "keys": [
-  "c:Gabon",
-  "c:Armenia",
-  "s11:Indonesia",
-  "s10:Mongolia",
-  "s01:Switzerland",
   "s00:Germany",
   "s11:Bangladesh",
   "s11:Norway",
@@ -399,7 +394,12 @@
   "m:15% of 240",
   "m:17 × 3 ÷ 3",
   "m:13 × 5 – 25",
-  "s:3, 7, 10, 17, 27"
+  "s:3, 7, 10, 17, 27",
+  "c:Chile",
+  "c:Romania",
+  "c:Denmark",
+  "c:Nigeria",
+  "c:Peru"
  ],
  "runs": [
   {
@@ -599,6 +599,12 @@
    "topic": "math",
    "seed": 40261,
    "time": "2026-12-23 15:50"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 68483,
+   "time": "2026-12-23 23:29"
   }
  ]
 }
