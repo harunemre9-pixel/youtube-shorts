@@ -199,5 +199,11 @@
   "theme": "oyunlar",
   "seed": 664446,
   "track": "moonlight_1"
+ },
+ {
+  "mode": "escape",
+  "theme": "yildizlar",
+  "seed": 739394,
+  "track": "carmen_prelude"
  }
 ]
