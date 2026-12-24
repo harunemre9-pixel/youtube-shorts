@@ -205,5 +205,11 @@
   "theme": "yildizlar",
   "seed": 739394,
   "track": "carmen_prelude"
+ },
+ {
+  "mode": "escape",
+  "theme": "memeler",
+  "seed": 963453,
+  "track": "morning_mood"
  }
 ]
