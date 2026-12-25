@@ -217,5 +217,11 @@
   "theme": "superlig",
   "seed": 794451,
   "track": "mountain_king"
+ },
+ {
+  "mode": "escape",
+  "theme": "oyunlar",
+  "seed": 496056,
+  "track": "nocturne_csharp"
  }
 ]
