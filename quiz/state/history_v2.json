@@ -1,10 +1,5 @@
 {
  "keys": [
-  "c:Lithuania",
-  "c:Ivory Coast",
-  "c:Guinea",
-  "c:Kazakhstan",
-  "c:United Arab Emirates",
   "c:Tanzania",
   "c:Senegal",
   "c:Croatia",
@@ -399,7 +394,12 @@
   "e:c5b13a8",
   "m:35 × 35 – 35",
   "s:4, 8, 12, 20, 32",
-  "m:75% of 64"
+  "m:75% of 64",
+  "s11:Brazil",
+  "c:Sweden",
+  "c:Colombia",
+  "c:Norway",
+  "s11:Australia"
  ],
  "runs": [
   {
@@ -623,6 +623,12 @@
    "topic": "math",
    "seed": 212737,
    "time": "2026-12-25 15:50"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 241219,
+   "time": "2026-12-25 23:27"
   }
  ]
 }
