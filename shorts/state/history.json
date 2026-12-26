@@ -223,5 +223,11 @@
   "theme": "oyunlar",
   "seed": 496056,
   "track": "nocturne_csharp"
+ },
+ {
+  "mode": "escape",
+  "theme": "burclar",
+  "seed": 280345,
+  "track": "mozart_545"
  }
 ]
