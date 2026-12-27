@@ -1,10 +1,5 @@
 {
  "keys": [
-  "c:New Zealand",
-  "c:Morocco",
-  "c:Paraguay",
-  "s10:New Zealand",
-  "s00:Saudi Arabia",
   "s00:Poland",
   "c:Ecuador",
   "c:Jamaica",
@@ -399,7 +394,12 @@
   "m:12% of 125",
   "s:2, 3, 5, 8",
   "e:t11c3r9",
-  "e:b13r2c5"
+  "e:b13r2c5",
+  "s10:Iceland",
+  "s01:Vietnam",
+  "c:Kenya",
+  "c:Qatar",
+  "c:Estonia"
  ],
  "runs": [
   {
@@ -647,6 +647,12 @@
    "topic": "math",
    "seed": 385011,
    "time": "2026-12-27 15:33"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 413876,
+   "time": "2026-12-27 23:25"
   }
  ]
 }
