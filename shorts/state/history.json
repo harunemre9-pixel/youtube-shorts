@@ -241,5 +241,11 @@
   "theme": "superlig",
   "seed": 157109,
   "track": "bald_mountain"
+ },
+ {
+  "mode": "escape",
+  "theme": "yildizlar",
+  "seed": 706780,
+  "track": "fantaisie_impromptu"
  }
 ]
