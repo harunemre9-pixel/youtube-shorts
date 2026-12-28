@@ -247,5 +247,11 @@
   "theme": "yildizlar",
   "seed": 706780,
   "track": "fantaisie_impromptu"
+ },
+ {
+  "mode": "escape",
+  "theme": "memeler",
+  "seed": 927986,
+  "track": "turkish_march"
  }
 ]
