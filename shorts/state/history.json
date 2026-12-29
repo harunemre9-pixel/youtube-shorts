@@ -1,10 +1,5 @@
 [
  {
-  "mode": "race",
-  "theme": "yildizlar",
-  "seed": 101
- },
- {
   "mode": "rings",
   "theme": "ulkeler",
   "seed": 102
@@ -264,6 +259,12 @@
   "mode": "grow",
   "theme": "memeler",
   "seed": 959263,
+  "track": null
+ },
+ {
+  "mode": "rings",
+  "theme": "yildizlar",
+  "seed": 959090,
   "track": null
  }
 ]
