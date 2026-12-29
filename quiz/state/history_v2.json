@@ -1,10 +1,5 @@
 {
  "keys": [
-  "s11:France",
-  "s00:Spain",
-  "s00:Italy",
-  "s11:Spain",
-  "s11:Thailand",
   "s00:Iran",
   "s00:South Africa",
   "s01:Netherlands",
@@ -399,7 +394,12 @@
   "m:3/5 of 75",
   "m:20 × 5 ÷ 2",
   "x:10 × ? + 23 = 113",
-  "x:14 × ? + 10 = 122"
+  "x:14 × ? + 10 = 122",
+  "s01:China",
+  "s11:Turkey",
+  "c:Ecuador",
+  "c:Uganda",
+  "c:Canada"
  ],
  "runs": [
   {
@@ -671,6 +671,12 @@
    "topic": "math",
    "seed": 558715,
    "time": "2026-12-29 15:54"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 586782,
+   "time": "2026-12-29 23:27"
   }
  ]
 }
