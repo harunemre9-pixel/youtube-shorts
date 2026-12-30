@@ -1,10 +1,5 @@
 [
  {
-  "mode": "rings",
-  "theme": "ulkeler",
-  "seed": 102
- },
- {
   "mode": "grow",
   "theme": "memeler",
   "seed": 103
@@ -265,6 +260,12 @@
   "mode": "rings",
   "theme": "yildizlar",
   "seed": 959090,
+  "track": null
+ },
+ {
+  "mode": "multiply",
+  "theme": "oyunlar",
+  "seed": 633073,
   "track": null
  }
 ]
