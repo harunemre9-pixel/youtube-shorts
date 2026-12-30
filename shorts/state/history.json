@@ -1,10 +1,5 @@
 [
  {
-  "mode": "grow",
-  "theme": "memeler",
-  "seed": 103
- },
- {
   "mode": "multiply",
   "theme": "superlig",
   "seed": 34
@@ -266,6 +261,12 @@
   "mode": "multiply",
   "theme": "oyunlar",
   "seed": 633073,
+  "track": null
+ },
+ {
+  "mode": "grow",
+  "theme": "yildizlar",
+  "seed": 897866,
   "track": null
  }
 ]
