@@ -1,10 +1,5 @@
 [
  {
-  "mode": "race",
-  "theme": "superlig",
-  "seed": 34276
- },
- {
   "mode": "rings",
   "theme": "memeler",
   "seed": 641133
@@ -269,5 +264,11 @@
   "theme": "ulkeler",
   "seed": 954301,
   "track": "swan_lake"
+ },
+ {
+  "mode": "race",
+  "theme": "burclar",
+  "seed": 389306,
+  "track": null
  }
 ]
