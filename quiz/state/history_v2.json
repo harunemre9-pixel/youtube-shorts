@@ -1,10 +1,5 @@
 {
  "keys": [
-  "c:Armenia",
-  "s10:Mongolia",
-  "c:Brazil",
-  "s11:Russia",
-  "s00:Thailand",
   "s00:Japan",
   "s10:Mexico",
   "s01:Chile",
@@ -399,7 +394,12 @@
   "e:b2t13b7",
   "s:4, 9, 19, 39",
   "x:8 × ? + 26 = 114",
-  "m:24 × 6 ÷ 4"
+  "m:24 × 6 ÷ 4",
+  "c:China",
+  "c:Italy",
+  "s00:Kazakhstan",
+  "c:Netherlands",
+  "c:Peru"
  ],
  "runs": [
   {
@@ -695,6 +695,12 @@
    "topic": "math",
    "seed": 731496,
    "time": "2026-12-31 15:54"
+  },
+  {
+   "format": "short",
+   "topic": "geo",
+   "seed": 759595,
+   "time": "2026-12-31 23:27"
   }
  ]
 }
