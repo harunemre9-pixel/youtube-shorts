@@ -1,10 +1,5 @@
 [
  {
-  "mode": "rings",
-  "theme": "memeler",
-  "seed": 641133
- },
- {
   "mode": "race",
   "theme": "memeler",
   "seed": 844522
@@ -269,6 +264,12 @@
   "mode": "race",
   "theme": "burclar",
   "seed": 389306,
+  "track": null
+ },
+ {
+  "mode": "rings",
+  "theme": "oyunlar",
+  "seed": 308772,
   "track": null
  }
 ]
